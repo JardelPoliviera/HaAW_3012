@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import '../widgets/app_logo.dart';
 import 'manga_list_page.dart';
 import 'register_page.dart';
 
-/// Halaman login. Untuk sementara belum terhubung ke Firebase;
-/// login hanya memvalidasi form lalu masuk ke daftar manga.
+/// Halaman login dengan Firebase Authentication (email/password).
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -17,7 +17,9 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _authService = AuthService();
   bool _sembunyikanPassword = true;
+  bool _sedangProses = false;
 
   @override
   void dispose() {
@@ -26,17 +28,33 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _masuk() {
+  Future<void> _masuk() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // pushReplacement: halaman login dibuang dari tumpukan,
-    // jadi tombol back tidak kembali ke login.
-    // Email dikirim lewat constructor (passing data).
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => MangaListPage(email: _emailController.text.trim()),
-      ),
-    );
+    setState(() => _sedangProses = true);
+    try {
+      final user = await _authService.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (!mounted) return;
+
+      // pushReplacement: halaman login dibuang dari tumpukan,
+      // jadi tombol back tidak kembali ke login.
+      // Email dikirim lewat constructor (passing data).
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => MangaListPage(email: user?.email ?? ''),
+        ),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } finally {
+      if (mounted) setState(() => _sedangProses = false);
+    }
   }
 
   void _bukaRegistrasi() {
@@ -99,8 +117,15 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: _masuk,
-                    child: const Text('Masuk'),
+                    // Tombol dimatikan selama proses supaya tidak ditekan dua kali.
+                    onPressed: _sedangProses ? null : _masuk,
+                    child: _sedangProses
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Masuk'),
                   ),
                   const SizedBox(height: 8),
                   TextButton(

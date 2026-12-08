@@ -1,9 +1,15 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'firebase_options.dart';
 import 'pages/login_page.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  // Wajib sebelum memakai plugin (Firebase) sebelum runApp.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Konfigurasi dari firebase_options.dart (dibuat oleh flutterfire configure).
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const HaAWApp());
 }
 

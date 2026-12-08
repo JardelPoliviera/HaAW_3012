@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import 'login_page.dart';
 
 /// Halaman profil dan pengaturan.
@@ -9,7 +10,10 @@ class ProfilePage extends StatelessWidget {
   /// Email pengguna yang diteruskan dari halaman daftar manga.
   final String email;
 
-  void _keluar(BuildContext context) {
+  Future<void> _keluar(BuildContext context) async {
+    await AuthService().logout(); // keluar dari Firebase
+    if (!context.mounted) return;
+
     // pushAndRemoveUntil menghapus semua halaman sebelumnya,
     // jadi setelah logout pengguna tidak bisa kembali dengan tombol back.
     Navigator.of(context).pushAndRemoveUntil(

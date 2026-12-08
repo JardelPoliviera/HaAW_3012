@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "832961567586",
+    "project_id": "haaw-2411533012",
+    "storage_bucket": "haaw-2411533012.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832961567586:android:4f4511f667b000732f6a3b",
+        "android_client_info": {
+          "package_name": "dev.appmob.jardel.haaw_3012"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7ylrCHKUTnul96uEJlUeriNmdWU_32m8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

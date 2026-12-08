@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import 'login_page.dart';
+import 'manga_list_page.dart';
 
-/// Halaman registrasi. Untuk sementara hanya validasi form;
-/// pembuatan akun ke Firebase ditambahkan di tahap autentikasi.
+/// Halaman registrasi akun baru dengan Firebase Authentication.
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -16,6 +17,8 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _konfirmasiController = TextEditingController();
+  final _authService = AuthService();
+  bool _sedangProses = false;
 
   @override
   void dispose() {
@@ -25,14 +28,35 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  void _daftar() {
+  Future<void> _daftar() async {
     if (!_formKey.currentState!.validate()) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Akun berhasil dibuat. Silakan masuk.')),
-    );
-    // Kembali ke halaman login.
-    Navigator.of(context).pop();
+    setState(() => _sedangProses = true);
+    try {
+      // Setelah registrasi berhasil, Firebase otomatis login-kan akun baru.
+      final user = await _authService.register(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Akun berhasil dibuat.')),
+      );
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => MangaListPage(email: user?.email ?? ''),
+        ),
+        (route) => false,
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } finally {
+      if (mounted) setState(() => _sedangProses = false);
+    }
   }
 
   @override
@@ -82,8 +106,14 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _daftar,
-                child: const Text('Daftar'),
+                onPressed: _sedangProses ? null : _daftar,
+                child: _sedangProses
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Daftar'),
               ),
             ],
           ),
