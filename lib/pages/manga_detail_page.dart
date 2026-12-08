@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/manga.dart';
+import '../widgets/manga_card.dart';
 
 /// Halaman detail satu manga. Datanya diterima lewat constructor
 /// dari halaman daftar, jadi tidak perlu memanggil API lagi.
@@ -18,18 +19,16 @@ class MangaDetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (manga.posterLargeUrl != null)
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  manga.posterLargeUrl!,
-                  height: 280,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.broken_image_outlined, size: 80),
-                ),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                height: 280,
+                width: 190,
+                child: MangaPoster(url: manga.posterLargeUrl ?? manga.posterUrl),
               ),
             ),
+          ),
           const SizedBox(height: 16),
           Text(
             manga.title,

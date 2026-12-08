@@ -1,0 +1,76 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:haaw_3012/pages/manga_list_page.dart';
+import 'package:haaw_3012/services/manga_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// Membungkus halaman dengan MaterialApp dan service palsu.
+Widget bungkus(MockClient client) {
+  return MaterialApp(
+    home: MangaListPage(
+      email: 'uji@haaw.dev',
+      service: MangaService(client: client),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('menampilkan grid judul manga jika data ada', (tester) async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'id': '1',
+                'attributes': {
+                  'canonicalTitle': 'Solo Leveling',
+                  'subtype': 'manhwa',
+                  'status': 'finished',
+                  'posterImage': null,
+                },
+              },
+            ],
+          }),
+          200,
+        ));
+
+    await tester.pumpWidget(bungkus(client));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('Solo Leveling'), findsOneWidget);
+  });
+
+  testWidgets('menampilkan pesan kosong jika data kosong', (tester) async {
+    final client = MockClient(
+      (_) async => http.Response(jsonEncode({'data': []}), 200),
+    );
+
+    await tester.pumpWidget(bungkus(client));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Belum ada manga untuk ditampilkan.'), findsOneWidget);
+  });
+
+  testWidgets('menampilkan error dan tombol coba lagi yang memuat ulang',
+      (tester) async {
+    var jumlahPanggilan = 0;
+    final client = MockClient((_) async {
+      jumlahPanggilan++;
+      return http.Response('error', 500);
+    });
+
+    await tester.pumpWidget(bungkus(client));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Server sedang bermasalah'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsOneWidget);
+
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+
+    expect(jumlahPanggilan, 2); // API dipanggil ulang
+  });
+}

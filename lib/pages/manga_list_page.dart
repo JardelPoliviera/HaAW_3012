@@ -2,30 +2,61 @@ import 'package:flutter/material.dart';
 
 import '../models/manga.dart';
 import '../services/manga_service.dart';
+import '../widgets/manga_card.dart';
+import '../widgets/state_views.dart';
 import 'manga_detail_page.dart';
 import 'profile_page.dart';
 
-/// Halaman utama: daftar manga terpopuler dari Kitsu API.
+/// Halaman utama: grid manga terpopuler dari Kitsu API.
 class MangaListPage extends StatefulWidget {
-  const MangaListPage({super.key, required this.email});
+  const MangaListPage({super.key, required this.email, this.service});
 
   /// Email pengguna, diterima dari halaman login lewat constructor.
   final String email;
+
+  /// Boleh diisi service palsu saat widget test. Kalau null,
+  /// dipakai MangaService asli.
+  final MangaService? service;
 
   @override
   State<MangaListPage> createState() => _MangaListPageState();
 }
 
 class _MangaListPageState extends State<MangaListPage> {
-  final _service = MangaService();
-  late Future<List<Manga>> _futureManga;
+  late final MangaService _service;
+
+  // Tiga variabel ini menentukan keadaan yang tampil di layar.
+  bool _sedangMemuat = true;
+  String? _pesanError;
+  List<Manga> _daftar = [];
 
   @override
   void initState() {
     super.initState();
-    // Future dibuat sekali di initState, bukan di build,
+    _service = widget.service ?? MangaService();
+    // Dipanggil sekali di initState, bukan di build,
     // supaya API tidak dipanggil ulang setiap kali build.
-    _futureManga = _service.fetchPopularManga();
+    _muatManga();
+  }
+
+  /// Mengambil data dari API. Dipakai saat halaman dibuka
+  /// dan saat tombol "Coba lagi" ditekan.
+  Future<void> _muatManga() async {
+    setState(() {
+      _sedangMemuat = true;
+      _pesanError = null;
+    });
+
+    try {
+      final hasil = await _service.fetchPopularManga();
+      if (!mounted) return; // halaman sudah ditutup
+      setState(() => _daftar = hasil);
+    } on MangaServiceException catch (e) {
+      if (!mounted) return;
+      setState(() => _pesanError = e.message);
+    } finally {
+      if (mounted) setState(() => _sedangMemuat = false);
+    }
   }
 
   void _bukaDetail(Manga manga) {
@@ -54,31 +85,41 @@ class _MangaListPageState extends State<MangaListPage> {
           ),
         ],
       ),
-      body: FutureBuilder<List<Manga>>(
-        future: _futureManga,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text(snapshot.error.toString()));
-          }
+      body: _buildIsi(),
+    );
+  }
 
-          final daftar = snapshot.data ?? [];
-          return ListView.builder(
-            itemCount: daftar.length,
-            itemBuilder: (context, index) {
-              final manga = daftar[index];
-              return ListTile(
-                title: Text(manga.title),
-                subtitle: Text('${manga.subtype} • ${manga.statusLabel}'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _bukaDetail(manga),
-              );
-            },
-          );
-        },
+  /// Memilih tampilan sesuai empat keadaan data.
+  Widget _buildIsi() {
+    // 1. Loading
+    if (_sedangMemuat) {
+      return const LoadingView(pesan: 'Memuat daftar manga...');
+    }
+
+    // 2. Error + tombol coba lagi
+    if (_pesanError != null) {
+      return ErrorView(pesan: _pesanError!, onRetry: _muatManga);
+    }
+
+    // 3. Kosong
+    if (_daftar.isEmpty) {
+      return const EmptyView(pesan: 'Belum ada manga untuk ditampilkan.');
+    }
+
+    // 4. Data
+    return GridView.builder(
+      padding: const EdgeInsets.all(12),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.58, // poster manga cenderung tinggi
       ),
+      itemCount: _daftar.length,
+      itemBuilder: (context, index) {
+        final manga = _daftar[index];
+        return MangaCard(manga: manga, onTap: () => _bukaDetail(manga));
+      },
     );
   }
 }
