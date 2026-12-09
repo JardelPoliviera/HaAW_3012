@@ -3,16 +3,21 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haaw_3012/pages/manga_list_page.dart';
+import 'package:haaw_3012/providers/koleksi_provider.dart';
 import 'package:haaw_3012/services/manga_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
 
-/// Membungkus halaman dengan MaterialApp dan service palsu.
+/// Membungkus halaman dengan provider, MaterialApp, dan service palsu.
 Widget bungkus(MockClient client) {
-  return MaterialApp(
-    home: MangaListPage(
-      email: 'uji@haaw.dev',
-      service: MangaService(client: client),
+  return ChangeNotifierProvider(
+    create: (_) => KoleksiProvider(),
+    child: MaterialApp(
+      home: MangaListPage(
+        email: 'uji@haaw.dev',
+        service: MangaService(client: client),
+      ),
     ),
   );
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/manga.dart';
+import '../providers/koleksi_provider.dart';
 
 /// Kartu satu manga di dalam grid: poster, judul, dan rating.
 class MangaCard extends StatelessWidget {
@@ -12,6 +14,10 @@ class MangaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    // select: kartu hanya rebuild kalau status manga INI di koleksi berubah.
+    final tersimpan = context.select<KoleksiProvider, bool>(
+      (koleksi) => koleksi.ada(manga.id),
+    );
 
     return Card(
       child: InkWell(
@@ -19,7 +25,29 @@ class MangaCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: MangaPoster(url: manga.posterUrl)),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  MangaPoster(url: manga.posterUrl),
+                  if (tersimpan)
+                    Positioned(
+                      top: 6,
+                      right: 6,
+                      child: CircleAvatar(
+                        radius: 14,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        child: Icon(
+                          Icons.bookmark,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                          semanticLabel: 'Ada di koleksi',
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
               child: Text(

@@ -1,8 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'pages/auth_gate.dart';
+import 'providers/koleksi_provider.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -18,13 +20,20 @@ class HaAWApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HaAW',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      // AuthGate memilih login atau halaman utama berdasarkan authStateChanges.
-      home: const AuthGate(),
+    // MultiProvider diletakkan di atas MaterialApp supaya provider
+    // bisa dipakai di semua halaman (semua route).
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => KoleksiProvider()),
+      ],
+      child: MaterialApp(
+        title: 'HaAW',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        // AuthGate memilih login atau halaman utama berdasarkan authStateChanges.
+        home: const AuthGate(),
+      ),
     );
   }
 }

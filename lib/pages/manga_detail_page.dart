@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/manga.dart';
+import '../providers/koleksi_provider.dart';
 import '../widgets/manga_card.dart';
 
 /// Halaman detail satu manga. Datanya diterima lewat constructor
@@ -13,6 +15,8 @@ class MangaDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    // watch: tombol berubah otomatis saat koleksi berubah.
+    final tersimpan = context.watch<KoleksiProvider>().ada(manga.id);
 
     return Scaffold(
       appBar: AppBar(title: Text(manga.title)),
@@ -53,6 +57,22 @@ class MangaDetailPage extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: 16),
+          tersimpan
+              ? OutlinedButton.icon(
+                  // read: hanya memanggil aksi, tidak berlangganan perubahan.
+                  onPressed: () => context.read<KoleksiProvider>().toggle(manga),
+                  icon: const Icon(Icons.bookmark_remove_outlined),
+                  label: const Text('Hapus dari koleksi'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                )
+              : FilledButton.icon(
+                  onPressed: () => context.read<KoleksiProvider>().toggle(manga),
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Simpan ke koleksi'),
+                ),
           const SizedBox(height: 16),
           Text('Sinopsis', style: textTheme.titleMedium),
           const SizedBox(height: 4),

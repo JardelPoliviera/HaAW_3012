@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/manga.dart';
+import '../providers/koleksi_provider.dart';
 import '../services/manga_service.dart';
 import '../widgets/manga_card.dart';
 import '../widgets/state_views.dart';
+import 'koleksi_page.dart';
 import 'manga_detail_page.dart';
 import 'profile_page.dart';
 
@@ -72,12 +75,30 @@ class _MangaListPageState extends State<MangaListPage> {
     );
   }
 
+  void _bukaKoleksi() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const KoleksiPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // watch: angka badge ikut berubah saat koleksi bertambah/berkurang.
+    final jumlahKoleksi = context.watch<KoleksiProvider>().jumlah;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('HaAW'),
         actions: [
+          IconButton(
+            tooltip: 'Koleksi',
+            onPressed: _bukaKoleksi,
+            icon: Badge(
+              isLabelVisible: jumlahKoleksi > 0,
+              label: Text('$jumlahKoleksi'),
+              child: const Icon(Icons.bookmarks_outlined),
+            ),
+          ),
           IconButton(
             tooltip: 'Profil',
             icon: const Icon(Icons.person_outline),
