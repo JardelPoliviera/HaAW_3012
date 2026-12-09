@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
-import 'login_page.dart';
 
 /// Halaman profil dan pengaturan.
 class ProfilePage extends StatelessWidget {
@@ -14,12 +13,10 @@ class ProfilePage extends StatelessWidget {
     await AuthService().logout(); // keluar dari Firebase
     if (!context.mounted) return;
 
-    // pushAndRemoveUntil menghapus semua halaman sebelumnya,
-    // jadi setelah logout pengguna tidak bisa kembali dengan tombol back.
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+    // Tutup semua halaman di atas AuthGate. Karena user sudah null,
+    // AuthGate menampilkan halaman login, dan tombol back
+    // tidak bisa kembali ke halaman yang butuh login.
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override

@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
-import 'pages/login_page.dart';
+import 'pages/auth_gate.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -23,7 +23,8 @@ class HaAWApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const LoginPage(),
+      // AuthGate memilih login atau halaman utama berdasarkan authStateChanges.
+      home: const AuthGate(),
     );
   }
 }

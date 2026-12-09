@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../widgets/app_logo.dart';
-import 'manga_list_page.dart';
 import 'register_page.dart';
 
 /// Halaman login dengan Firebase Authentication (email/password).
@@ -33,19 +32,12 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _sedangProses = true);
     try {
-      final user = await _authService.login(
+      // Tidak perlu Navigator di sini: setelah login berhasil,
+      // authStateChanges mengirim user baru dan AuthGate otomatis
+      // mengganti halaman login dengan halaman daftar manga.
+      await _authService.login(
         _emailController.text.trim(),
         _passwordController.text,
-      );
-      if (!mounted) return;
-
-      // pushReplacement: halaman login dibuang dari tumpukan,
-      // jadi tombol back tidak kembali ke login.
-      // Email dikirim lewat constructor (passing data).
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => MangaListPage(email: user?.email ?? ''),
-        ),
       );
     } on AuthException catch (e) {
       if (!mounted) return;
