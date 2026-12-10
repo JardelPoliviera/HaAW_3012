@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/manga.dart';
 import '../providers/koleksi_provider.dart';
 import '../widgets/manga_card.dart';
+import '../widgets/tracker_card.dart';
 
 /// Halaman detail satu manga. Datanya diterima lewat constructor
 /// dari halaman daftar, jadi tidak perlu memanggil API lagi.
@@ -15,8 +16,9 @@ class MangaDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // watch: tombol berubah otomatis saat koleksi berubah.
-    final tersimpan = context.watch<KoleksiProvider>().ada(manga.id);
+    // watch: tombol dan tracker berubah otomatis saat koleksi berubah.
+    final bacaan = context.watch<KoleksiProvider>().cari(manga.id);
+    final tersimpan = bacaan != null;
 
     return Scaffold(
       appBar: AppBar(title: Text(manga.title)),
@@ -73,6 +75,11 @@ class MangaDetailPage extends StatelessWidget {
                   icon: const Icon(Icons.bookmark_add_outlined),
                   label: const Text('Simpan ke koleksi'),
                 ),
+          // Tracker hanya muncul kalau manga sudah ada di koleksi.
+          if (bacaan != null) ...[
+            const SizedBox(height: 12),
+            TrackerCard(bacaan: bacaan),
+          ],
           const SizedBox(height: 16),
           Text('Sinopsis', style: textTheme.titleMedium),
           const SizedBox(height: 4),

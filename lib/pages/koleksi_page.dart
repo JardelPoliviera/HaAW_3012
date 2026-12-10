@@ -48,7 +48,23 @@ class KoleksiPage extends StatelessWidget {
                     ),
                   ),
                   title: Text(manga.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(StatusBaca.label(bacaan.statusBaca)),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${StatusBaca.label(bacaan.statusBaca)} • '
+                        'Ch. ${bacaan.chapterTerakhir}'
+                        '${manga.chapterCount != null ? '/${manga.chapterCount}' : ''}',
+                      ),
+                      if (manga.chapterCount != null && manga.chapterCount! > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: LinearProgressIndicator(
+                            value: bacaan.chapterTerakhir / manga.chapterCount!,
+                          ),
+                        ),
+                    ],
+                  ),
                   trailing: IconButton(
                     tooltip: 'Hapus dari koleksi',
                     icon: const Icon(Icons.delete_outline),

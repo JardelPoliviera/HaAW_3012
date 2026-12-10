@@ -29,6 +29,54 @@ class KoleksiProvider extends ChangeNotifier {
 
   bool ada(String mangaId) => _items.any((b) => b.manga.id == mangaId);
 
+  /// Data bacaan untuk satu manga, atau null kalau belum di koleksi.
+  Bacaan? cari(String mangaId) {
+    for (final b in _items) {
+      if (b.manga.id == mangaId) return b;
+    }
+    return null;
+  }
+
+  /// Tracker: menyimpan chapter terakhir yang dibaca.
+  /// Status ikut menyesuaikan:
+  /// - chapter > 0 dan masih "ingin dibaca" → "sedang dibaca"
+  /// - chapter mencapai total chapter       → "selesai"
+  Future<void> ubahChapter(String mangaId, int chapter) async {
+    final lama = cari(mangaId);
+    if (lama == null) return;
+
+    final total = lama.manga.chapterCount;
+    // Batasi: tidak boleh negatif dan tidak boleh melebihi total (kalau diketahui).
+    var chapterBaru = chapter < 0 ? 0 : chapter;
+    if (total != null && chapterBaru > total) chapterBaru = total;
+
+    var status = lama.statusBaca;
+    if (total != null && chapterBaru >= total) {
+      status = StatusBaca.selesai;
+    } else if (chapterBaru > 0 && status != StatusBaca.sedangDibaca) {
+      status = StatusBaca.sedangDibaca;
+    }
+
+    await _simpanPerubahan(
+      lama.copyWith(chapterTerakhir: chapterBaru, statusBaca: status),
+    );
+  }
+
+  /// Tracker: mengubah status baca secara manual.
+  Future<void> ubahStatus(String mangaId, String status) async {
+    final lama = cari(mangaId);
+    if (lama == null) return;
+    await _simpanPerubahan(lama.copyWith(statusBaca: status));
+  }
+
+  Future<void> _simpanPerubahan(Bacaan baru) async {
+    await _repository.perbarui(baru); // UPDATE di SQLite
+    _items = [
+      for (final b in _items) b.manga.id == baru.manga.id ? baru : b,
+    ];
+    notifyListeners();
+  }
+
   /// Memuat koleksi milik [userId] dari database.
   /// Dipanggil setelah login (dari MangaListPage).
   Future<void> muat(String userId) async {

@@ -54,6 +54,24 @@ void main() {
       await koleksi.muat('user-a'); // seperti membuka aplikasi lagi
       expect(koleksi.jumlah, 1);
     });
+
+    test('tracker: chapter dibatasi total dan status ikut berubah', () async {
+      final repo = FakeBacaanRepository();
+      final koleksi = KoleksiProvider(repository: repo);
+      await koleksi.muat('user-a');
+      await koleksi.tambah(soloLeveling); // total 201 chapter
+
+      await koleksi.ubahChapter('54114', 10);
+      expect(koleksi.cari('54114')!.chapterTerakhir, 10);
+      expect(koleksi.cari('54114')!.statusBaca, StatusBaca.sedangDibaca);
+
+      await koleksi.ubahChapter('54114', 999); // melebihi total
+      expect(koleksi.cari('54114')!.chapterTerakhir, 201);
+      expect(koleksi.cari('54114')!.statusBaca, StatusBaca.selesai);
+
+      // Perubahan juga tersimpan di repository (UPDATE).
+      expect(repo.data.single.chapterTerakhir, 201);
+    });
   });
 
   test('Bacaan.toMap lalu fromMap menghasilkan data yang sama', () {
