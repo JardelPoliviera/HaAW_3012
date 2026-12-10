@@ -6,9 +6,18 @@ void main() {
     test('email/password salah memberi pesan yang sama', () {
       // Pesan disamakan supaya orang lain tidak bisa menebak
       // apakah sebuah email terdaftar atau tidak.
-      expect(AuthService.pesanError('wrong-password'), 'Email atau password salah.');
-      expect(AuthService.pesanError('user-not-found'), 'Email atau password salah.');
-      expect(AuthService.pesanError('invalid-credential'), 'Email atau password salah.');
+      expect(
+        AuthService.pesanError('wrong-password'),
+        'Email atau password salah.',
+      );
+      expect(
+        AuthService.pesanError('user-not-found'),
+        'Email atau password salah.',
+      );
+      expect(
+        AuthService.pesanError('invalid-credential'),
+        'Email atau password salah.',
+      );
     });
 
     test('email sudah terdaftar dan tanpa internet diterjemahkan', () {
@@ -23,7 +32,10 @@ void main() {
     });
 
     test('kode yang tidak dikenal memberi pesan umum', () {
-      expect(AuthService.pesanError('kode-aneh'), 'Terjadi kesalahan. Coba lagi nanti.');
+      expect(
+        AuthService.pesanError('kode-aneh'),
+        'Terjadi kesalahan. Coba lagi nanti.',
+      );
     });
   });
 }

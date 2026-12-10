@@ -26,7 +26,9 @@ class AuthGate extends StatelessWidget {
       stream: service.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: LoadingView(pesan: 'Memeriksa sesi login...'));
+          return const Scaffold(
+            body: LoadingView(pesan: 'Memeriksa sesi login...'),
+          );
         }
 
         final user = snapshot.data;

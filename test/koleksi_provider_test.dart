@@ -38,22 +38,24 @@ void main() {
       expect(jumlahNotifikasi, 2);
     });
 
-    test('koleksi tiap akun terpisah dan dimuat ulang dari repository',
-        () async {
-      final repo = FakeBacaanRepository();
-      final koleksi = KoleksiProvider(repository: repo);
+    test(
+      'koleksi tiap akun terpisah dan dimuat ulang dari repository',
+      () async {
+        final repo = FakeBacaanRepository();
+        final koleksi = KoleksiProvider(repository: repo);
 
-      await koleksi.muat('user-a');
-      await koleksi.tambah(soloLeveling);
-      await koleksi.tambah(soloLeveling); // tidak boleh dobel
-      expect(koleksi.jumlah, 1);
+        await koleksi.muat('user-a');
+        await koleksi.tambah(soloLeveling);
+        await koleksi.tambah(soloLeveling); // tidak boleh dobel
+        expect(koleksi.jumlah, 1);
 
-      await koleksi.muat('user-b');
-      expect(koleksi.jumlah, 0); // akun lain tidak melihat koleksi user-a
+        await koleksi.muat('user-b');
+        expect(koleksi.jumlah, 0); // akun lain tidak melihat koleksi user-a
 
-      await koleksi.muat('user-a'); // seperti membuka aplikasi lagi
-      expect(koleksi.jumlah, 1);
-    });
+        await koleksi.muat('user-a'); // seperti membuka aplikasi lagi
+        expect(koleksi.jumlah, 1);
+      },
+    );
 
     test('tracker: chapter dibatasi total dan status ikut berubah', () async {
       final repo = FakeBacaanRepository();
@@ -94,8 +96,9 @@ void main() {
     expect(hasil.ditambahkanPada, DateTime(2026, 12, 11, 10, 30));
   });
 
-  testWidgets('tombol di halaman detail menyimpan manga ke koleksi',
-      (tester) async {
+  testWidgets('tombol di halaman detail menyimpan manga ke koleksi', (
+    tester,
+  ) async {
     final koleksi = KoleksiProvider(repository: FakeBacaanRepository());
     await koleksi.muat('user-a');
 

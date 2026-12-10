@@ -41,18 +41,16 @@ class _LoginPageState extends State<LoginPage> {
       );
     } on AuthException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _sedangProses = false);
     }
   }
 
   void _bukaRegistrasi() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegisterPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const RegisterPage()));
   }
 
   @override
@@ -72,9 +70,8 @@ class _LoginPageState extends State<LoginPage> {
                   Text(
                     'Masuk ke HaAW',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 24),
                   TextFormField(
@@ -97,9 +94,11 @@ class _LoginPageState extends State<LoginPage> {
                         tooltip: _sembunyikanPassword
                             ? 'Tampilkan password'
                             : 'Sembunyikan password',
-                        icon: Icon(_sembunyikanPassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined),
+                        icon: Icon(
+                          _sembunyikanPassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
                         onPressed: () => setState(
                           () => _sembunyikanPassword = !_sembunyikanPassword,
                         ),

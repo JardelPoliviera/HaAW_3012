@@ -29,12 +29,17 @@ class MangaService {
 
   /// Mengambil daftar manga terpopuler.
   /// Kitsu membatasi maksimal 20 data per halaman (page[limit]).
-  Future<List<Manga>> fetchPopularManga({int limit = 20, int offset = 0}) async {
-    final uri = Uri.parse('$baseUrl/manga').replace(queryParameters: {
-      'page[limit]': '$limit',
-      'page[offset]': '$offset',
-      'sort': 'popularityRank',
-    });
+  Future<List<Manga>> fetchPopularManga({
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    final uri = Uri.parse('$baseUrl/manga').replace(
+      queryParameters: {
+        'page[limit]': '$limit',
+        'page[offset]': '$offset',
+        'sort': 'popularityRank',
+      },
+    );
 
     try {
       final response = await _client

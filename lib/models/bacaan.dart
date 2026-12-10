@@ -27,7 +27,11 @@ class Bacaan {
   final DateTime ditambahkanPada;
 
   factory Bacaan.baru(Manga manga, String userId) {
-    return Bacaan(userId: userId, manga: manga, ditambahkanPada: DateTime.now());
+    return Bacaan(
+      userId: userId,
+      manga: manga,
+      ditambahkanPada: DateTime.now(),
+    );
   }
 
   /// Membuat salinan dengan beberapa field diganti (objek tetap immutable).

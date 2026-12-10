@@ -23,8 +23,9 @@ void main() {
     expect(find.bySemanticsLabel('Logo HaAW'), findsOneWidget);
   });
 
-  testWidgets('Login menolak form kosong dan menampilkan pesan error',
-      (tester) async {
+  testWidgets('Login menolak form kosong dan menampilkan pesan error', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: LoginPage()));
 
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));

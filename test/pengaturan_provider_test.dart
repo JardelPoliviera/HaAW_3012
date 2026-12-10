@@ -14,17 +14,19 @@ void main() {
     expect(pengaturan.themeMode, ThemeMode.system);
   });
 
-  test('tema gelap disimpan dan terbaca lagi setelah aplikasi dibuka ulang',
-      () async {
-    SharedPreferences.setMockInitialValues({});
+  test(
+    'tema gelap disimpan dan terbaca lagi setelah aplikasi dibuka ulang',
+    () async {
+      SharedPreferences.setMockInitialValues({});
 
-    await PengaturanProvider().ubahTema(ThemeMode.dark);
+      await PengaturanProvider().ubahTema(ThemeMode.dark);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(PengaturanProvider.keyTema), 'gelap');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(PengaturanProvider.keyTema), 'gelap');
 
-    final dibukaLagi = PengaturanProvider(); // seperti aplikasi dibuka ulang
-    await dibukaLagi.muat();
-    expect(dibukaLagi.themeMode, ThemeMode.dark);
-  });
+      final dibukaLagi = PengaturanProvider(); // seperti aplikasi dibuka ulang
+      await dibukaLagi.muat();
+      expect(dibukaLagi.themeMode, ThemeMode.dark);
+    },
+  );
 }

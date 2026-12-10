@@ -16,7 +16,8 @@ class TrackerCard extends StatelessWidget {
     final total = bacaan.manga.chapterCount;
     final hasil = await showDialog<int>(
       context: context,
-      builder: (_) => _DialogChapter(awal: bacaan.chapterTerakhir, total: total),
+      builder: (_) =>
+          _DialogChapter(awal: bacaan.chapterTerakhir, total: total),
     );
     if (hasil != null && context.mounted) {
       await context.read<KoleksiProvider>().ubahChapter(bacaan.manga.id, hasil);
@@ -56,10 +57,17 @@ class TrackerCard extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(
-                            total != null ? 'Chapter $chapter / $total' : 'Chapter $chapter',
-                            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                            total != null
+                                ? 'Chapter $chapter / $total'
+                                : 'Chapter $chapter',
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                          Text('Ketuk untuk mengisi', style: textTheme.bodySmall),
+                          Text(
+                            'Ketuk untuk mengisi',
+                            style: textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
@@ -92,7 +100,10 @@ class TrackerCard extends StatelessWidget {
               decoration: const InputDecoration(labelText: 'Status baca'),
               items: [
                 for (final status in StatusBaca.semua)
-                  DropdownMenuItem(value: status, child: Text(StatusBaca.label(status))),
+                  DropdownMenuItem(
+                    value: status,
+                    child: Text(StatusBaca.label(status)),
+                  ),
               ],
               onChanged: (status) {
                 if (status != null) koleksi.ubahStatus(bacaan.manga.id, status);
@@ -153,7 +164,9 @@ class _DialogChapterState extends State<_DialogChapter> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: InputDecoration(
             labelText: 'Nomor chapter',
-            helperText: widget.total != null ? 'Total ${widget.total} chapter' : null,
+            helperText: widget.total != null
+                ? 'Total ${widget.total} chapter'
+                : null,
           ),
           validator: _validasi,
           onFieldSubmitted: (_) => _simpan(),

@@ -24,7 +24,11 @@ class LoadingView extends StatelessWidget {
 }
 
 class EmptyView extends StatelessWidget {
-  const EmptyView({super.key, required this.pesan, this.icon = Icons.inbox_outlined});
+  const EmptyView({
+    super.key,
+    required this.pesan,
+    this.icon = Icons.inbox_outlined,
+  });
 
   final String pesan;
   final IconData icon;

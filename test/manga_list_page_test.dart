@@ -27,22 +27,24 @@ Widget bungkus(MockClient client) {
 
 void main() {
   testWidgets('menampilkan grid judul manga jika data ada', (tester) async {
-    final client = MockClient((_) async => http.Response(
-          jsonEncode({
-            'data': [
-              {
-                'id': '1',
-                'attributes': {
-                  'canonicalTitle': 'Solo Leveling',
-                  'subtype': 'manhwa',
-                  'status': 'finished',
-                  'posterImage': null,
-                },
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'data': [
+            {
+              'id': '1',
+              'attributes': {
+                'canonicalTitle': 'Solo Leveling',
+                'subtype': 'manhwa',
+                'status': 'finished',
+                'posterImage': null,
               },
-            ],
-          }),
-          200,
-        ));
+            },
+          ],
+        }),
+        200,
+      ),
+    );
 
     await tester.pumpWidget(bungkus(client));
     await tester.pumpAndSettle();
@@ -62,8 +64,9 @@ void main() {
     expect(find.text('Belum ada manga untuk ditampilkan.'), findsOneWidget);
   });
 
-  testWidgets('menampilkan error dan tombol coba lagi yang memuat ulang',
-      (tester) async {
+  testWidgets('menampilkan error dan tombol coba lagi yang memuat ulang', (
+    tester,
+  ) async {
     var jumlahPanggilan = 0;
     final client = MockClient((_) async {
       jumlahPanggilan++;

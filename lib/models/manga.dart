@@ -49,7 +49,9 @@ class Manga {
       subtype: attributes['subtype'] as String? ?? 'manga',
       status: attributes['status'] as String? ?? '-',
       // averageRating dikirim sebagai String, misalnya "84.48".
-      averageRating: double.tryParse(attributes['averageRating']?.toString() ?? ''),
+      averageRating: double.tryParse(
+        attributes['averageRating']?.toString() ?? '',
+      ),
       chapterCount: attributes['chapterCount'] as int?,
       startDate: attributes['startDate'] as String?,
       posterUrl: poster?['small'] as String?,

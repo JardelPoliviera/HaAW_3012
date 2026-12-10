@@ -31,14 +31,24 @@ class MangaDetailPage extends StatelessWidget {
               child: SizedBox(
                 height: 280,
                 width: 190,
-                child: MangaPoster(url: manga.posterLargeUrl ?? manga.posterUrl),
+                // Tag sama dengan Hero di kartu grid/koleksi, jadi poster
+                // beranimasi dari kartu ke posisi ini. Dipakai posterUrl yang
+                // sama (sudah ada di cache) supaya animasinya mulus.
+                child: Hero(
+                  tag: heroTagPoster(manga.id),
+                  child: MangaPoster(
+                    url: manga.posterUrl ?? manga.posterLargeUrl,
+                  ),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
           Text(
             manga.title,
-            style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -48,9 +58,11 @@ class MangaDetailPage extends StatelessWidget {
               Chip(label: Text(manga.subtype)),
               Chip(label: Text(manga.statusLabel)),
               Chip(
-                label: Text(manga.chapterCount != null
-                    ? '${manga.chapterCount} chapter'
-                    : 'Chapter: ?'),
+                label: Text(
+                  manga.chapterCount != null
+                      ? '${manga.chapterCount} chapter'
+                      : 'Chapter: ?',
+                ),
               ),
               if (manga.averageRating != null)
                 Chip(
@@ -60,21 +72,34 @@ class MangaDetailPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          tersimpan
-              ? OutlinedButton.icon(
-                  // read: hanya memanggil aksi, tidak berlangganan perubahan.
-                  onPressed: () => context.read<KoleksiProvider>().toggle(manga),
-                  icon: const Icon(Icons.bookmark_remove_outlined),
-                  label: const Text('Hapus dari koleksi'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+          // Animasi implisit: AnimatedSwitcher memberi efek fade + scale
+          // saat tombol berganti antara "Simpan" dan "Hapus".
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(scale: animation, child: child),
+            ),
+            child: tersimpan
+                ? OutlinedButton.icon(
+                    key: const ValueKey('hapus'),
+                    // read: hanya memanggil aksi, tidak berlangganan perubahan.
+                    onPressed: () =>
+                        context.read<KoleksiProvider>().toggle(manga),
+                    icon: const Icon(Icons.bookmark_remove_outlined),
+                    label: const Text('Hapus dari koleksi'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  )
+                : FilledButton.icon(
+                    key: const ValueKey('simpan'),
+                    onPressed: () =>
+                        context.read<KoleksiProvider>().toggle(manga),
+                    icon: const Icon(Icons.bookmark_add_outlined),
+                    label: const Text('Simpan ke koleksi'),
                   ),
-                )
-              : FilledButton.icon(
-                  onPressed: () => context.read<KoleksiProvider>().toggle(manga),
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Simpan ke koleksi'),
-                ),
+          ),
           // Tracker hanya muncul kalau manga sudah ada di koleksi.
           if (bacaan != null) ...[
             const SizedBox(height: 12),

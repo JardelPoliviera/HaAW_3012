@@ -13,9 +13,27 @@ class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
 
   void _bukaDetail(BuildContext context, Manga manga) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)));
+  }
+
+  /// Menghapus dari koleksi lalu menampilkan SnackBar dengan tombol "Batal".
+  void _hapusDenganBatal(BuildContext context, Bacaan bacaan) {
+    // read: hanya menjalankan aksi, tidak perlu rebuild.
+    final koleksi = context.read<KoleksiProvider>();
+    koleksi.hapus(bacaan.manga.id);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${bacaan.manga.title} dihapus dari koleksi'),
+          action: SnackBarAction(
+            label: 'Batal',
+            onPressed: () => koleksi.kembalikan(bacaan),
+          ),
+        ),
+      );
   }
 
   @override
@@ -29,7 +47,8 @@ class KoleksiPage extends StatelessWidget {
       body: items.isEmpty
           ? const EmptyView(
               icon: Icons.bookmark_border,
-              pesan: 'Koleksi masih kosong.\n'
+              pesan:
+                  'Koleksi masih kosong.\n'
                   'Buka detail manga lalu tekan "Simpan ke koleksi".',
             )
           : ListView.builder(
@@ -38,41 +57,63 @@ class KoleksiPage extends StatelessWidget {
               itemBuilder: (context, index) {
                 final bacaan = items[index];
                 final manga = bacaan.manga;
-                return ListTile(
-                  leading: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: SizedBox(
-                      width: 48,
-                      height: 68,
-                      child: MangaPoster(url: manga.posterUrl),
+                // Gesture swipe-to-delete: geser item ke kiri untuk menghapus.
+                return Dismissible(
+                  key: ValueKey(manga.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Icon(
+                      Icons.delete,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
                     ),
                   ),
-                  title: Text(manga.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${StatusBaca.label(bacaan.statusBaca)} • '
-                        'Ch. ${bacaan.chapterTerakhir}'
-                        '${manga.chapterCount != null ? '/${manga.chapterCount}' : ''}',
-                      ),
-                      if (manga.chapterCount != null && manga.chapterCount! > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: LinearProgressIndicator(
-                            value: bacaan.chapterTerakhir / manga.chapterCount!,
-                          ),
+                  onDismissed: (_) => _hapusDenganBatal(context, bacaan),
+                  child: ListTile(
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: SizedBox(
+                        width: 48,
+                        height: 68,
+                        child: Hero(
+                          tag: heroTagPoster(manga.id),
+                          child: MangaPoster(url: manga.posterUrl),
                         ),
-                    ],
+                      ),
+                    ),
+                    title: Text(
+                      manga.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${StatusBaca.label(bacaan.statusBaca)} • '
+                          'Ch. ${bacaan.chapterTerakhir}'
+                          '${manga.chapterCount != null ? '/${manga.chapterCount}' : ''}',
+                        ),
+                        if (manga.chapterCount != null &&
+                            manga.chapterCount! > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: LinearProgressIndicator(
+                              value:
+                                  bacaan.chapterTerakhir / manga.chapterCount!,
+                            ),
+                          ),
+                      ],
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Hapus dari koleksi',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _hapusDenganBatal(context, bacaan),
+                    ),
+                    onTap: () => _bukaDetail(context, manga),
                   ),
-                  trailing: IconButton(
-                    tooltip: 'Hapus dari koleksi',
-                    icon: const Icon(Icons.delete_outline),
-                    // read: hanya menjalankan aksi, tidak perlu rebuild.
-                    onPressed: () =>
-                        context.read<KoleksiProvider>().hapus(manga.id),
-                  ),
-                  onTap: () => _bukaDetail(context, manga),
                 );
               },
             ),

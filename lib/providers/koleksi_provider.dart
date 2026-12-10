@@ -15,7 +15,7 @@ import '../services/database_service.dart';
 /// aplikasi ditutup. Setiap perubahan memanggil notifyListeners().
 class KoleksiProvider extends ChangeNotifier {
   KoleksiProvider({BacaanRepository? repository})
-      : _repository = repository ?? DatabaseService();
+    : _repository = repository ?? DatabaseService();
 
   final BacaanRepository _repository;
 
@@ -71,9 +71,7 @@ class KoleksiProvider extends ChangeNotifier {
 
   Future<void> _simpanPerubahan(Bacaan baru) async {
     await _repository.perbarui(baru); // UPDATE di SQLite
-    _items = [
-      for (final b in _items) b.manga.id == baru.manga.id ? baru : b,
-    ];
+    _items = [for (final b in _items) b.manga.id == baru.manga.id ? baru : b];
     notifyListeners();
   }
 
@@ -101,13 +99,34 @@ class KoleksiProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Mengembalikan bacaan yang baru dihapus (tombol "Batal" di SnackBar),
+  /// lengkap dengan progres chapter dan statusnya.
+  Future<void> kembalikan(Bacaan bacaan) async {
+    if (_userId == null || ada(bacaan.manga.id)) return;
+
+    // Dibuat ulang tanpa id supaya SQLite memberi id baru.
+    final tanpaId = Bacaan(
+      userId: bacaan.userId,
+      manga: bacaan.manga,
+      chapterTerakhir: bacaan.chapterTerakhir,
+      statusBaca: bacaan.statusBaca,
+      ditambahkanPada: bacaan.ditambahkanPada,
+    );
+    final tersimpan = await _repository.tambah(tanpaId);
+    _items = [..._items, tersimpan]
+      ..sort((a, b) => b.ditambahkanPada.compareTo(a.ditambahkanPada));
+    notifyListeners();
+  }
+
   Future<void> hapus(String mangaId) async {
     final userId = _userId;
     if (userId == null) return;
 
-    await _repository.hapus(userId, mangaId);
+    // Daftar di memori diperbarui dulu (langsung, tanpa menunggu database),
+    // karena Dismissible mewajibkan item hilang dari list saat itu juga.
     _items = _items.where((b) => b.manga.id != mangaId).toList();
     notifyListeners();
+    await _repository.hapus(userId, mangaId); // DELETE di SQLite
   }
 
   /// Dipakai tombol di halaman detail: simpan kalau belum ada,

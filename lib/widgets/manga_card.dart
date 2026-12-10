@@ -4,12 +4,23 @@ import 'package:provider/provider.dart';
 import '../models/manga.dart';
 import '../providers/koleksi_provider.dart';
 
+/// Tag Hero untuk poster satu manga (dipakai di grid, koleksi, dan detail).
+String heroTagPoster(String mangaId) => 'poster-$mangaId';
+
 /// Kartu satu manga di dalam grid: poster, judul, dan rating.
 class MangaCard extends StatelessWidget {
-  const MangaCard({super.key, required this.manga, required this.onTap});
+  const MangaCard({
+    super.key,
+    required this.manga,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final Manga manga;
   final VoidCallback onTap;
+
+  /// Gesture tekan lama (dipakai untuk simpan cepat ke koleksi).
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +33,7 @@ class MangaCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -29,11 +41,21 @@ class MangaCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  MangaPoster(url: manga.posterUrl),
-                  if (tersimpan)
-                    Positioned(
-                      top: 6,
-                      right: 6,
+                  // Hero: poster "terbang" ke halaman detail.
+                  // Tag harus sama dengan Hero di MangaDetailPage.
+                  Hero(
+                    tag: heroTagPoster(manga.id),
+                    child: MangaPoster(url: manga.posterUrl),
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    // Animasi implisit: tanda bookmark membesar/mengecil
+                    // dengan halus saat disimpan/dihapus.
+                    child: AnimatedScale(
+                      scale: tersimpan ? 1 : 0,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutBack,
                       child: CircleAvatar(
                         radius: 14,
                         backgroundColor: Theme.of(context).colorScheme.primary,
@@ -41,10 +63,11 @@ class MangaCard extends StatelessWidget {
                           Icons.bookmark,
                           size: 16,
                           color: Theme.of(context).colorScheme.onPrimary,
-                          semanticLabel: 'Ada di koleksi',
+                          semanticLabel: tersimpan ? 'Ada di koleksi' : null,
                         ),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
@@ -54,7 +77,9 @@ class MangaCard extends StatelessWidget {
                 manga.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             Padding(
@@ -104,7 +129,9 @@ class MangaPoster extends StatelessWidget {
           color: colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
           child: CircularProgressIndicator(
-            value: total != null ? progress.cumulativeBytesLoaded / total : null,
+            value: total != null
+                ? progress.cumulativeBytesLoaded / total
+                : null,
           ),
         );
       },

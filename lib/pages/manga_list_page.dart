@@ -51,11 +51,13 @@ class _MangaListPageState extends State<MangaListPage> {
     context.read<KoleksiProvider>().muat(widget.userId);
   }
 
-  /// Mengambil data dari API. Dipakai saat halaman dibuka
-  /// dan saat tombol "Coba lagi" ditekan.
-  Future<void> _muatManga() async {
+  /// Mengambil data dari API. Dipakai saat halaman dibuka,
+  /// saat tombol "Coba lagi" ditekan, dan saat pull-to-refresh.
+  /// Saat pull-to-refresh, grid tetap tampil (indikator dari RefreshIndicator),
+  /// jadi tidak perlu berganti ke layar loading penuh.
+  Future<void> _muatManga({bool dariRefresh = false}) async {
     setState(() {
-      _sedangMemuat = true;
+      if (!dariRefresh) _sedangMemuat = true;
       _pesanError = null;
     });
 
@@ -73,21 +75,39 @@ class _MangaListPageState extends State<MangaListPage> {
 
   void _bukaDetail(Manga manga) {
     // Objek manga dikirim ke halaman detail lewat constructor.
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)));
+  }
+
+  /// Gesture long press pada kartu: simpan/hapus dari koleksi
+  /// tanpa membuka halaman detail.
+  Future<void> _simpanCepat(Manga manga) async {
+    final koleksi = context.read<KoleksiProvider>();
+    final sudahAda = koleksi.ada(manga.id);
+    await koleksi.toggle(manga);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            sudahAda
+                ? '${manga.title} dihapus dari koleksi'
+                : '${manga.title} disimpan ke koleksi',
+          ),
+        ),
+      );
   }
 
   void _bukaProfil() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ProfilePage(email: widget.email)),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ProfilePage(email: widget.email)));
   }
 
   void _bukaKoleksi() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const KoleksiPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const KoleksiPage()));
   }
 
   @override
@@ -136,20 +156,27 @@ class _MangaListPageState extends State<MangaListPage> {
       return const EmptyView(pesan: 'Belum ada manga untuk ditampilkan.');
     }
 
-    // 4. Data
-    return GridView.builder(
-      padding: const EdgeInsets.all(12),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.58, // poster manga cenderung tinggi
+    // 4. Data. RefreshIndicator = gesture pull-to-refresh (tarik ke bawah).
+    return RefreshIndicator(
+      onRefresh: () => _muatManga(dariRefresh: true),
+      child: GridView.builder(
+        padding: const EdgeInsets.all(12),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.58, // poster manga cenderung tinggi
+        ),
+        itemCount: _daftar.length,
+        itemBuilder: (context, index) {
+          final manga = _daftar[index];
+          return MangaCard(
+            manga: manga,
+            onTap: () => _bukaDetail(manga),
+            onLongPress: () => _simpanCepat(manga),
+          );
+        },
       ),
-      itemCount: _daftar.length,
-      itemBuilder: (context, index) {
-        final manga = _daftar[index];
-        return MangaCard(manga: manga, onTap: () => _bukaDetail(manga));
-      },
     );
   }
 }

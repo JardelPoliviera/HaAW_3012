@@ -63,7 +63,12 @@ void main() {
     test('mengembalikan daftar manga jika status 200', () async {
       final client = MockClient((request) async {
         expect(request.url.queryParameters['sort'], 'popularityRank');
-        return http.Response(jsonEncode({'data': [contohJson]}), 200);
+        return http.Response(
+          jsonEncode({
+            'data': [contohJson],
+          }),
+          200,
+        );
       });
 
       final hasil = await MangaService(client: client).fetchPopularManga();
