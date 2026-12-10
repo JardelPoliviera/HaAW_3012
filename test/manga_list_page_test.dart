@@ -9,12 +9,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
+import 'fakes.dart';
+
 /// Membungkus halaman dengan provider, MaterialApp, dan service palsu.
 Widget bungkus(MockClient client) {
   return ChangeNotifierProvider(
-    create: (_) => KoleksiProvider(),
+    create: (_) => KoleksiProvider(repository: FakeBacaanRepository()),
     child: MaterialApp(
       home: MangaListPage(
+        userId: 'user-uji',
         email: 'uji@haaw.dev',
         service: MangaService(client: client),
       ),

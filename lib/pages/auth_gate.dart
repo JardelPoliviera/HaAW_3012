@@ -32,8 +32,8 @@ class AuthGate extends StatelessWidget {
         final user = snapshot.data;
         if (user == null) return const LoginPage();
 
-        // Email dikirim ke halaman utama lewat constructor.
-        return MangaListPage(email: user.email ?? '');
+        // uid dan email dikirim ke halaman utama lewat constructor.
+        return MangaListPage(userId: user.uid, email: user.email ?? '');
       },
     );
   }

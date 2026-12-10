@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:haaw_3012/models/bacaan.dart';
 import 'package:haaw_3012/models/manga.dart';
 import 'package:haaw_3012/pages/manga_detail_page.dart';
 import 'package:haaw_3012/providers/koleksi_provider.dart';
 import 'package:provider/provider.dart';
+
+import 'fakes.dart';
 
 const soloLeveling = Manga(
   id: '54114',
@@ -11,38 +14,72 @@ const soloLeveling = Manga(
   synopsis: '',
   subtype: 'manhwa',
   status: 'finished',
+  chapterCount: 201,
 );
 
 void main() {
-  group('KoleksiProvider (unit test)', () {
-    test('toggle menambah lalu menghapus, dan memberi tahu listener', () {
-      final koleksi = KoleksiProvider();
+  group('KoleksiProvider dengan repository palsu (unit test)', () {
+    test('toggle menambah lalu menghapus, dan memberi tahu listener', () async {
+      final repo = FakeBacaanRepository();
+      final koleksi = KoleksiProvider(repository: repo);
+      await koleksi.muat('user-a');
+
       var jumlahNotifikasi = 0;
       koleksi.addListener(() => jumlahNotifikasi++);
 
-      koleksi.toggle(soloLeveling);
+      await koleksi.toggle(soloLeveling);
       expect(koleksi.ada('54114'), isTrue);
-      expect(koleksi.jumlah, 1);
+      expect(repo.data, hasLength(1)); // ikut tersimpan ke "database"
 
-      koleksi.toggle(soloLeveling);
+      await koleksi.toggle(soloLeveling);
       expect(koleksi.ada('54114'), isFalse);
-      expect(koleksi.jumlah, 0);
+      expect(repo.data, isEmpty);
 
       expect(jumlahNotifikasi, 2);
     });
 
-    test('tambah tidak membuat data dobel', () {
-      final koleksi = KoleksiProvider()
-        ..tambah(soloLeveling)
-        ..tambah(soloLeveling);
+    test('koleksi tiap akun terpisah dan dimuat ulang dari repository',
+        () async {
+      final repo = FakeBacaanRepository();
+      final koleksi = KoleksiProvider(repository: repo);
 
+      await koleksi.muat('user-a');
+      await koleksi.tambah(soloLeveling);
+      await koleksi.tambah(soloLeveling); // tidak boleh dobel
+      expect(koleksi.jumlah, 1);
+
+      await koleksi.muat('user-b');
+      expect(koleksi.jumlah, 0); // akun lain tidak melihat koleksi user-a
+
+      await koleksi.muat('user-a'); // seperti membuka aplikasi lagi
       expect(koleksi.jumlah, 1);
     });
   });
 
+  test('Bacaan.toMap lalu fromMap menghasilkan data yang sama', () {
+    final asli = Bacaan(
+      id: 7,
+      userId: 'user-a',
+      manga: soloLeveling,
+      chapterTerakhir: 42,
+      statusBaca: StatusBaca.sedangDibaca,
+      ditambahkanPada: DateTime(2026, 12, 11, 10, 30),
+    );
+
+    final hasil = Bacaan.fromMap(asli.toMap());
+
+    expect(hasil.id, 7);
+    expect(hasil.manga.title, 'Solo Leveling');
+    expect(hasil.manga.chapterCount, 201);
+    expect(hasil.chapterTerakhir, 42);
+    expect(hasil.statusBaca, StatusBaca.sedangDibaca);
+    expect(hasil.ditambahkanPada, DateTime(2026, 12, 11, 10, 30));
+  });
+
   testWidgets('tombol di halaman detail menyimpan manga ke koleksi',
       (tester) async {
-    final koleksi = KoleksiProvider();
+    final koleksi = KoleksiProvider(repository: FakeBacaanRepository());
+    await koleksi.muat('user-a');
 
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
@@ -52,7 +89,7 @@ void main() {
     );
 
     await tester.tap(find.text('Simpan ke koleksi'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(koleksi.ada('54114'), isTrue);
     // Tombol berubah karena halaman memakai context.watch.

@@ -12,9 +12,15 @@ import 'profile_page.dart';
 
 /// Halaman utama: grid manga terpopuler dari Kitsu API.
 class MangaListPage extends StatefulWidget {
-  const MangaListPage({super.key, required this.email, this.service});
+  const MangaListPage({
+    super.key,
+    required this.userId,
+    required this.email,
+    this.service,
+  });
 
-  /// Email pengguna, diterima dari halaman login lewat constructor.
+  /// uid dan email pengguna, diterima dari AuthGate lewat constructor.
+  final String userId;
   final String email;
 
   /// Boleh diisi service palsu saat widget test. Kalau null,
@@ -40,6 +46,9 @@ class _MangaListPageState extends State<MangaListPage> {
     // Dipanggil sekali di initState, bukan di build,
     // supaya API tidak dipanggil ulang setiap kali build.
     _muatManga();
+    // Muat koleksi milik user ini dari SQLite. Pakai read (bukan watch)
+    // karena di initState kita hanya memanggil aksi.
+    context.read<KoleksiProvider>().muat(widget.userId);
   }
 
   /// Mengambil data dari API. Dipakai saat halaman dibuka

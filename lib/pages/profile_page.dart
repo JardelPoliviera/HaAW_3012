@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/koleksi_provider.dart';
 import '../services/auth_service.dart';
 
 /// Halaman profil dan pengaturan.
@@ -10,6 +12,9 @@ class ProfilePage extends StatelessWidget {
   final String email;
 
   Future<void> _keluar(BuildContext context) async {
+    // Kosongkan koleksi di memori supaya tidak terlihat oleh akun berikutnya.
+    // Datanya tetap aman di SQLite dan dimuat lagi saat login.
+    context.read<KoleksiProvider>().kosongkan();
     await AuthService().logout(); // keluar dari Firebase
     if (!context.mounted) return;
 

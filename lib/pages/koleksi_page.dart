@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/bacaan.dart';
 import '../models/manga.dart';
 import '../providers/koleksi_provider.dart';
 import '../widgets/manga_card.dart';
 import '../widgets/state_views.dart';
 import 'manga_detail_page.dart';
 
-/// Halaman koleksi bacaan milik pengguna.
+/// Halaman koleksi bacaan milik pengguna (data dari SQLite).
 class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
 
@@ -35,7 +36,8 @@ class KoleksiPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: items.length,
               itemBuilder: (context, index) {
-                final manga = items[index];
+                final bacaan = items[index];
+                final manga = bacaan.manga;
                 return ListTile(
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
@@ -46,7 +48,7 @@ class KoleksiPage extends StatelessWidget {
                     ),
                   ),
                   title: Text(manga.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('${manga.subtype} • ${manga.statusLabel}'),
+                  subtitle: Text(StatusBaca.label(bacaan.statusBaca)),
                   trailing: IconButton(
                     tooltip: 'Hapus dari koleksi',
                     icon: const Icon(Icons.delete_outline),
