@@ -24,9 +24,16 @@ class TrackerCard extends StatelessWidget {
     }
   }
 
+  /// Aksi tombol −/+. context.read dipanggil di sini (saat tombol ditekan),
+  /// bukan di build(), karena read hanya untuk menjalankan aksi.
+  void _ubahChapter(BuildContext context, int chapter) {
+    context.read<KoleksiProvider>().ubahChapter(bacaan.manga.id, chapter);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final koleksi = context.read<KoleksiProvider>();
+    // Data yang ditampilkan berasal dari [bacaan], yang dikirim oleh
+    // MangaDetailPage (halaman itu sudah memakai context.watch).
     final total = bacaan.manga.chapterCount;
     final chapter = bacaan.chapterTerakhir;
     final textTheme = Theme.of(context).textTheme;
@@ -44,7 +51,7 @@ class TrackerCard extends StatelessWidget {
                 IconButton.filledTonal(
                   tooltip: 'Kurangi satu chapter',
                   onPressed: chapter > 0
-                      ? () => koleksi.ubahChapter(bacaan.manga.id, chapter - 1)
+                      ? () => _ubahChapter(context, chapter - 1)
                       : null,
                   icon: const Icon(Icons.remove),
                 ),
@@ -76,7 +83,7 @@ class TrackerCard extends StatelessWidget {
                 IconButton.filled(
                   tooltip: 'Tambah satu chapter',
                   onPressed: total == null || chapter < total
-                      ? () => koleksi.ubahChapter(bacaan.manga.id, chapter + 1)
+                      ? () => _ubahChapter(context, chapter + 1)
                       : null,
                   icon: const Icon(Icons.add),
                 ),
@@ -106,7 +113,11 @@ class TrackerCard extends StatelessWidget {
                   ),
               ],
               onChanged: (status) {
-                if (status != null) koleksi.ubahStatus(bacaan.manga.id, status);
+                if (status == null) return;
+                context.read<KoleksiProvider>().ubahStatus(
+                  bacaan.manga.id,
+                  status,
+                );
               },
             ),
           ],

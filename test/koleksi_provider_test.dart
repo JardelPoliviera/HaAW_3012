@@ -116,4 +116,34 @@ void main() {
     // Tombol berubah karena halaman memakai context.watch.
     expect(find.text('Hapus dari koleksi'), findsOneWidget);
   });
+
+  testWidgets('tombol + di tracker menaikkan chapter yang tampil', (
+    tester,
+  ) async {
+    final koleksi = KoleksiProvider(repository: FakeBacaanRepository());
+    await koleksi.muat('user-a');
+    await koleksi.tambah(soloLeveling);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: koleksi,
+        child: const MaterialApp(home: MangaDetailPage(manga: soloLeveling)),
+      ),
+    );
+    expect(find.text('Chapter 0 / 201'), findsOneWidget);
+
+    // Gulir dulu sampai tombol terlihat (layar test berukuran kecil).
+    await tester.scrollUntilVisible(
+      find.byTooltip('Tambah satu chapter'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tambah satu chapter'));
+    await tester.pumpAndSettle();
+
+    expect(koleksi.cari('54114')!.chapterTerakhir, 1);
+    expect(find.text('Chapter 1 / 201'), findsOneWidget);
+    expect(find.text('Sedang dibaca'), findsOneWidget); // status ikut berubah
+  });
 }
