@@ -5,8 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/bacaan.dart';
 import '../providers/koleksi_provider.dart';
 
-/// Kartu tracker di halaman detail: chapter terakhir dan status baca.
-/// Hanya tampil kalau manga sudah ada di koleksi.
+// kartu tracker baca
 class TrackerCard extends StatelessWidget {
   const TrackerCard({super.key, required this.bacaan});
 
@@ -24,16 +23,13 @@ class TrackerCard extends StatelessWidget {
     }
   }
 
-  /// Aksi tombol −/+. context.read dipanggil di sini (saat tombol ditekan),
-  /// bukan di build(), karena read hanya untuk menjalankan aksi.
+  // tombol -/+
   void _ubahChapter(BuildContext context, int chapter) {
     context.read<KoleksiProvider>().ubahChapter(bacaan.manga.id, chapter);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Data yang ditampilkan berasal dari [bacaan], yang dikirim oleh
-    // MangaDetailPage (halaman itu sudah memakai context.watch).
     final total = bacaan.manga.chapterCount;
     final chapter = bacaan.chapterTerakhir;
     final textTheme = Theme.of(context).textTheme;
@@ -100,8 +96,7 @@ class TrackerCard extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              // Key berubah saat status berubah (misalnya otomatis jadi
-              // "Selesai"), sehingga dropdown dibuat ulang dengan nilai baru.
+              // reset dropdown saat status berubah
               key: ValueKey(bacaan.statusBaca),
               initialValue: bacaan.statusBaca,
               decoration: const InputDecoration(labelText: 'Status baca'),
@@ -127,7 +122,7 @@ class TrackerCard extends StatelessWidget {
   }
 }
 
-/// Dialog untuk mengetik nomor chapter, dengan validasi.
+// dialog isi chapter
 class _DialogChapter extends StatefulWidget {
   const _DialogChapter({required this.awal, this.total});
 

@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('tema default adalah sistem jika belum pernah disimpan', () async {
-    // Nilai palsu: shared_preferences kosong (tanpa penyimpanan asli).
     SharedPreferences.setMockInitialValues({});
 
     final pengaturan = PengaturanProvider();
@@ -24,7 +23,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(PengaturanProvider.keyTema), 'gelap');
 
-      final dibukaLagi = PengaturanProvider(); // seperti aplikasi dibuka ulang
+      final dibukaLagi = PengaturanProvider();
       await dibukaLagi.muat();
       expect(dibukaLagi.themeMode, ThemeMode.dark);
     },

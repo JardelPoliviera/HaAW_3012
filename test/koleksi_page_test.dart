@@ -31,14 +31,14 @@ void main() {
     );
     expect(find.text('One Piece'), findsOneWidget);
 
-    // Geser item ke kiri (gesture swipe).
+    // geser item
     await tester.drag(find.text('One Piece'), const Offset(-500, 0));
     await tester.pumpAndSettle();
 
     expect(koleksi.jumlah, 0);
     expect(find.text('One Piece dihapus dari koleksi'), findsOneWidget);
 
-    // Tekan "Batal" di SnackBar.
+    // tekan batal
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
 

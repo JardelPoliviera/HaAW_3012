@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Logo HaAW dari aset lokal (assets/images/logo.png).
-/// Dipakai ulang di beberapa halaman, misalnya halaman awal dan login.
+// logo aplikasi
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 120});
 

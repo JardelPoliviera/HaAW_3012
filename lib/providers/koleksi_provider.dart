@@ -4,15 +4,7 @@ import '../models/bacaan.dart';
 import '../models/manga.dart';
 import '../services/database_service.dart';
 
-/// State bersama untuk koleksi bacaan pengguna.
-///
-/// Dipakai di beberapa halaman sekaligus:
-/// - MangaListPage  : badge jumlah koleksi + tanda di kartu (watch/select)
-/// - MangaDetailPage: tombol simpan/hapus dari koleksi (watch + read)
-/// - KoleksiPage    : daftar isi koleksi (watch + read)
-///
-/// Data disimpan di SQLite lewat [BacaanRepository], jadi tetap ada setelah
-/// aplikasi ditutup. Setiap perubahan memanggil notifyListeners().
+// provider koleksi
 class KoleksiProvider extends ChangeNotifier {
   KoleksiProvider({BacaanRepository? repository})
     : _repository = repository ?? DatabaseService();
@@ -22,14 +14,12 @@ class KoleksiProvider extends ChangeNotifier {
   String? _userId;
   List<Bacaan> _items = [];
 
-  /// Salinan yang tidak bisa diubah dari luar.
   List<Bacaan> get items => List.unmodifiable(_items);
 
   int get jumlah => _items.length;
 
   bool ada(String mangaId) => _items.any((b) => b.manga.id == mangaId);
 
-  /// Data bacaan untuk satu manga, atau null kalau belum di koleksi.
   Bacaan? cari(String mangaId) {
     for (final b in _items) {
       if (b.manga.id == mangaId) return b;
@@ -37,16 +27,13 @@ class KoleksiProvider extends ChangeNotifier {
     return null;
   }
 
-  /// Tracker: menyimpan chapter terakhir yang dibaca.
-  /// Status ikut menyesuaikan:
-  /// - chapter > 0 dan masih "ingin dibaca" → "sedang dibaca"
-  /// - chapter mencapai total chapter       → "selesai"
+  // ubah chapter terakhir
   Future<void> ubahChapter(String mangaId, int chapter) async {
     final lama = cari(mangaId);
     if (lama == null) return;
 
     final total = lama.manga.chapterCount;
-    // Batasi: tidak boleh negatif dan tidak boleh melebihi total (kalau diketahui).
+    // batasi nilai chapter
     var chapterBaru = chapter < 0 ? 0 : chapter;
     if (total != null && chapterBaru > total) chapterBaru = total;
 
@@ -62,7 +49,7 @@ class KoleksiProvider extends ChangeNotifier {
     );
   }
 
-  /// Tracker: mengubah status baca secara manual.
+  // ubah status baca
   Future<void> ubahStatus(String mangaId, String status) async {
     final lama = cari(mangaId);
     if (lama == null) return;
@@ -70,20 +57,19 @@ class KoleksiProvider extends ChangeNotifier {
   }
 
   Future<void> _simpanPerubahan(Bacaan baru) async {
-    await _repository.perbarui(baru); // UPDATE di SQLite
+    await _repository.perbarui(baru);
     _items = [for (final b in _items) b.manga.id == baru.manga.id ? baru : b];
     notifyListeners();
   }
 
-  /// Memuat koleksi milik [userId] dari database.
-  /// Dipanggil setelah login (dari MangaListPage).
+  // muat koleksi user
   Future<void> muat(String userId) async {
     _userId = userId;
     _items = await _repository.ambilSemua(userId);
     notifyListeners();
   }
 
-  /// Dipanggil saat logout supaya koleksi akun lain tidak terlihat.
+  // kosongkan saat logout
   void kosongkan() {
     _userId = null;
     _items = [];
@@ -95,16 +81,14 @@ class KoleksiProvider extends ChangeNotifier {
     if (userId == null || ada(manga.id)) return;
 
     final tersimpan = await _repository.tambah(Bacaan.baru(manga, userId));
-    _items = [tersimpan, ..._items]; // yang terbaru di atas
+    _items = [tersimpan, ..._items];
     notifyListeners();
   }
 
-  /// Mengembalikan bacaan yang baru dihapus (tombol "Batal" di SnackBar),
-  /// lengkap dengan progres chapter dan statusnya.
+  // batal hapus
   Future<void> kembalikan(Bacaan bacaan) async {
     if (_userId == null || ada(bacaan.manga.id)) return;
 
-    // Dibuat ulang tanpa id supaya SQLite memberi id baru.
     final tanpaId = Bacaan(
       userId: bacaan.userId,
       manga: bacaan.manga,
@@ -122,15 +106,13 @@ class KoleksiProvider extends ChangeNotifier {
     final userId = _userId;
     if (userId == null) return;
 
-    // Daftar di memori diperbarui dulu (langsung, tanpa menunggu database),
-    // karena Dismissible mewajibkan item hilang dari list saat itu juga.
+    // hapus dari list dulu, baru dari database
     _items = _items.where((b) => b.manga.id != mangaId).toList();
     notifyListeners();
-    await _repository.hapus(userId, mangaId); // DELETE di SQLite
+    await _repository.hapus(userId, mangaId);
   }
 
-  /// Dipakai tombol di halaman detail: simpan kalau belum ada,
-  /// hapus kalau sudah ada.
+  // simpan / hapus
   Future<void> toggle(Manga manga) {
     return ada(manga.id) ? hapus(manga.id) : tambah(manga);
   }

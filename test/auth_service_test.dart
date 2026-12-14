@@ -4,8 +4,6 @@ import 'package:haaw_3012/services/auth_service.dart';
 void main() {
   group('AuthService.pesanError (unit test)', () {
     test('email/password salah memberi pesan yang sama', () {
-      // Pesan disamakan supaya orang lain tidak bisa menebak
-      // apakah sebuah email terdaftar atau tidak.
       expect(
         AuthService.pesanError('wrong-password'),
         'Email atau password salah.',

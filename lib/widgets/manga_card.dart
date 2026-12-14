@@ -4,10 +4,10 @@ import 'package:provider/provider.dart';
 import '../models/manga.dart';
 import '../providers/koleksi_provider.dart';
 
-/// Tag Hero untuk poster satu manga (dipakai di grid, koleksi, dan detail).
+// tag hero
 String heroTagPoster(String mangaId) => 'poster-$mangaId';
 
-/// Kartu satu manga di dalam grid: poster, judul, dan rating.
+// kartu manga
 class MangaCard extends StatelessWidget {
   const MangaCard({
     super.key,
@@ -19,13 +19,12 @@ class MangaCard extends StatelessWidget {
   final Manga manga;
   final VoidCallback onTap;
 
-  /// Gesture tekan lama (dipakai untuk simpan cepat ke koleksi).
   final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // select: kartu hanya rebuild kalau status manga INI di koleksi berubah.
+    // cek sudah di koleksi
     final tersimpan = context.select<KoleksiProvider, bool>(
       (koleksi) => koleksi.ada(manga.id),
     );
@@ -41,8 +40,7 @@ class MangaCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Hero: poster "terbang" ke halaman detail.
-                  // Tag harus sama dengan Hero di MangaDetailPage.
+                  // poster (hero)
                   Hero(
                     tag: heroTagPoster(manga.id),
                     child: MangaPoster(url: manga.posterUrl),
@@ -50,8 +48,7 @@ class MangaCard extends StatelessWidget {
                   Positioned(
                     top: 6,
                     right: 6,
-                    // Animasi implisit: tanda bookmark membesar/mengecil
-                    // dengan halus saat disimpan/dihapus.
+                    // tanda bookmark
                     child: AnimatedScale(
                       scale: tersimpan ? 1 : 0,
                       duration: const Duration(milliseconds: 250),
@@ -104,7 +101,7 @@ class MangaCard extends StatelessWidget {
   }
 }
 
-/// Gambar poster dari internet dengan loadingBuilder dan errorBuilder.
+// poster dari internet
 class MangaPoster extends StatelessWidget {
   const MangaPoster({super.key, required this.url, this.fit = BoxFit.cover});
 
@@ -115,15 +112,14 @@ class MangaPoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Kalau URL kosong, langsung tampilkan gambar pengganti.
     if (url == null) return _placeholder(colorScheme);
 
     return Image.network(
       url!,
       fit: fit,
-      // Selama gambar diunduh, tampilkan indikator progres.
+      // loading gambar
       loadingBuilder: (context, child, progress) {
-        if (progress == null) return child; // sudah selesai
+        if (progress == null) return child;
         final total = progress.expectedTotalBytes;
         return Container(
           color: colorScheme.surfaceContainerHighest,
@@ -135,7 +131,7 @@ class MangaPoster extends StatelessWidget {
           ),
         );
       },
-      // Kalau gagal (misalnya offline), tampilkan ikon gambar rusak.
+      // gambar gagal dimuat
       errorBuilder: (context, error, stackTrace) => _placeholder(colorScheme),
     );
   }

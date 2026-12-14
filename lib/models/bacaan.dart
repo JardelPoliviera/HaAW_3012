@@ -1,7 +1,6 @@
 import 'manga.dart';
 
-/// Satu baris di tabel `bacaan` (SQLite): manga yang disimpan pengguna
-/// ke koleksinya, beserta progres bacanya.
+// model data koleksi (tabel bacaan)
 class Bacaan {
   const Bacaan({
     this.id,
@@ -12,15 +11,13 @@ class Bacaan {
     required this.ditambahkanPada,
   });
 
-  /// Primary key dari SQLite (null sebelum disimpan).
   final int? id;
 
-  /// uid Firebase pemilik koleksi, supaya tiap akun punya koleksi sendiri.
+  // pemilik data (uid firebase)
   final String userId;
 
   final Manga manga;
 
-  /// Chapter terakhir yang sudah dibaca (0 = belum mulai).
   final int chapterTerakhir;
 
   final String statusBaca;
@@ -34,7 +31,6 @@ class Bacaan {
     );
   }
 
-  /// Membuat salinan dengan beberapa field diganti (objek tetap immutable).
   Bacaan copyWith({int? id, int? chapterTerakhir, String? statusBaca}) {
     return Bacaan(
       id: id ?? this.id,
@@ -46,7 +42,7 @@ class Bacaan {
     );
   }
 
-  /// Objek → Map untuk disimpan ke SQLite (nama key = nama kolom).
+  // ubah ke map untuk sqlite
   Map<String, Object?> toMap() {
     return {
       if (id != null) 'id': id,
@@ -63,12 +59,12 @@ class Bacaan {
       'poster_besar_url': manga.posterLargeUrl,
       'chapter_terakhir': chapterTerakhir,
       'status_baca': statusBaca,
-      // SQLite tidak punya tipe tanggal, jadi disimpan sebagai teks ISO 8601.
+      // tanggal disimpan sebagai teks
       'ditambahkan_pada': ditambahkanPada.toIso8601String(),
     };
   }
 
-  /// Map dari SQLite → objek.
+  // ambil dari map sqlite
   factory Bacaan.fromMap(Map<String, Object?> map) {
     return Bacaan(
       id: map['id'] as int?,
@@ -92,7 +88,7 @@ class Bacaan {
   }
 }
 
-/// Nilai kolom status_baca.
+// status baca
 class StatusBaca {
   StatusBaca._();
 

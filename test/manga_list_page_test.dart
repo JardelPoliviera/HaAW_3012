@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 
 import 'fakes.dart';
 
-/// Membungkus halaman dengan provider, MaterialApp, dan service palsu.
+// widget untuk test
 Widget bungkus(MockClient client) {
   return ChangeNotifierProvider(
     create: (_) => KoleksiProvider(repository: FakeBacaanRepository()),
@@ -82,7 +82,7 @@ void main() {
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
 
-    expect(jumlahPanggilan, 2); // API dipanggil ulang
+    expect(jumlahPanggilan, 2);
   });
 
   testWidgets('chip Manhwa memuat ulang data dengan filter jenis', (
@@ -100,7 +100,6 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Manhwa'));
     await tester.pumpAndSettle();
 
-    // Pertama tanpa filter, lalu dengan filter manhwa.
     expect(jenisDiminta, [null, 'manhwa']);
     expect(find.text('Tidak ada judul untuk filter ini.'), findsOneWidget);
   });
@@ -119,7 +118,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Manhwa'));
     await tester.pumpAndSettle();
-    // Chip genre ada di ListView horizontal: geser dulu sampai terlihat.
+    // scroll ke chip
     final chipRomansa = find.widgetWithText(ChoiceChip, 'Romansa');
     await tester.scrollUntilVisible(
       chipRomansa,
@@ -135,7 +134,6 @@ void main() {
     expect(terakhir['filter[subtype]'], 'manhwa');
     expect(terakhir['filter[categories]'], 'romance');
 
-    // Kembali ke "Semua genre": filter genre dihapus, jenis tetap.
     final chipSemua = find.widgetWithText(ChoiceChip, 'Semua genre');
     await tester.scrollUntilVisible(
       chipSemua,

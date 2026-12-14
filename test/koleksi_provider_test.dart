@@ -29,7 +29,7 @@ void main() {
 
       await koleksi.toggle(soloLeveling);
       expect(koleksi.ada('54114'), isTrue);
-      expect(repo.data, hasLength(1)); // ikut tersimpan ke "database"
+      expect(repo.data, hasLength(1));
 
       await koleksi.toggle(soloLeveling);
       expect(koleksi.ada('54114'), isFalse);
@@ -46,13 +46,13 @@ void main() {
 
         await koleksi.muat('user-a');
         await koleksi.tambah(soloLeveling);
-        await koleksi.tambah(soloLeveling); // tidak boleh dobel
+        await koleksi.tambah(soloLeveling);
         expect(koleksi.jumlah, 1);
 
         await koleksi.muat('user-b');
-        expect(koleksi.jumlah, 0); // akun lain tidak melihat koleksi user-a
+        expect(koleksi.jumlah, 0);
 
-        await koleksi.muat('user-a'); // seperti membuka aplikasi lagi
+        await koleksi.muat('user-a');
         expect(koleksi.jumlah, 1);
       },
     );
@@ -61,17 +61,16 @@ void main() {
       final repo = FakeBacaanRepository();
       final koleksi = KoleksiProvider(repository: repo);
       await koleksi.muat('user-a');
-      await koleksi.tambah(soloLeveling); // total 201 chapter
+      await koleksi.tambah(soloLeveling);
 
       await koleksi.ubahChapter('54114', 10);
       expect(koleksi.cari('54114')!.chapterTerakhir, 10);
       expect(koleksi.cari('54114')!.statusBaca, StatusBaca.sedangDibaca);
 
-      await koleksi.ubahChapter('54114', 999); // melebihi total
+      await koleksi.ubahChapter('54114', 999);
       expect(koleksi.cari('54114')!.chapterTerakhir, 201);
       expect(koleksi.cari('54114')!.statusBaca, StatusBaca.selesai);
 
-      // Perubahan juga tersimpan di repository (UPDATE).
       expect(repo.data.single.chapterTerakhir, 201);
     });
   });
@@ -113,7 +112,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(koleksi.ada('54114'), isTrue);
-    // Tombol berubah karena halaman memakai context.watch.
     expect(find.text('Hapus dari koleksi'), findsOneWidget);
   });
 
@@ -132,7 +130,7 @@ void main() {
     );
     expect(find.text('Chapter 0 / 201'), findsOneWidget);
 
-    // Gulir dulu sampai tombol terlihat (layar test berukuran kecil).
+    // scroll ke tombol
     await tester.scrollUntilVisible(
       find.byTooltip('Tambah satu chapter'),
       200,
@@ -144,6 +142,6 @@ void main() {
 
     expect(koleksi.cari('54114')!.chapterTerakhir, 1);
     expect(find.text('Chapter 1 / 201'), findsOneWidget);
-    expect(find.text('Sedang dibaca'), findsOneWidget); // status ikut berubah
+    expect(find.text('Sedang dibaca'), findsOneWidget);
   });
 }

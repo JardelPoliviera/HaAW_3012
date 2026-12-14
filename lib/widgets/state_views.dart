@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Tampilan untuk keadaan data: loading, kosong, dan error.
-/// Dipisah jadi widget sendiri supaya bisa dipakai ulang di halaman lain.
+// tampilan loading, kosong, error
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.pesan = 'Memuat data...'});
@@ -56,7 +55,6 @@ class ErrorView extends StatelessWidget {
 
   final String pesan;
 
-  /// Dipanggil saat tombol "Coba lagi" ditekan.
   final VoidCallback onRetry;
 
   @override

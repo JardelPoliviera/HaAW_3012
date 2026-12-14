@@ -6,7 +6,7 @@ import 'package:haaw_3012/services/manga_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// Contoh satu item dari respons Kitsu API (dipotong seperlunya).
+// contoh data api
 final Map<String, dynamic> contohJson = {
   'id': '54114',
   'type': 'manga',
@@ -88,7 +88,7 @@ void main() {
         final service = MangaService(client: client);
 
         await service.fetchPopularManga(jenis: 'manhwa');
-        await service.fetchPopularManga(); // tanpa filter
+        await service.fetchPopularManga();
 
         expect(urlDipanggil[0].queryParameters['filter[subtype]'], 'manhwa');
         expect(

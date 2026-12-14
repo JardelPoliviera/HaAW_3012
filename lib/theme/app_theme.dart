@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Warna dan tema HaAW dikumpulkan di satu tempat
-/// supaya tampilan semua halaman konsisten.
+// tema aplikasi
 class AppTheme {
-  AppTheme._(); // tidak perlu dibuat objeknya, cukup dipakai statis
+  AppTheme._();
 
-  /// Merah aksen, sama dengan pita pembatas di logo.
   static const Color primary = Color(0xFFE63946);
 
-  /// Warna "tinta" gelap, sama dengan latar logo.
   static const Color ink = Color(0xFF1E1B2E);
 
   static const String fontFamily = 'Poppins';

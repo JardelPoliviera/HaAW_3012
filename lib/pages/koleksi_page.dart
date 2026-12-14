@@ -8,7 +8,7 @@ import '../widgets/manga_card.dart';
 import '../widgets/state_views.dart';
 import 'manga_detail_page.dart';
 
-/// Halaman koleksi bacaan milik pengguna (data dari SQLite).
+// halaman koleksi
 class KoleksiPage extends StatelessWidget {
   const KoleksiPage({super.key});
 
@@ -17,9 +17,8 @@ class KoleksiPage extends StatelessWidget {
         .push(MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)));
   }
 
-  /// Menghapus dari koleksi lalu menampilkan SnackBar dengan tombol "Batal".
+  // hapus + tombol batal
   void _hapusDenganBatal(BuildContext context, Bacaan bacaan) {
-    // read: hanya menjalankan aksi, tidak perlu rebuild.
     final koleksi = context.read<KoleksiProvider>();
     koleksi.hapus(bacaan.manga.id);
 
@@ -38,7 +37,6 @@ class KoleksiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // watch: halaman ini dibangun ulang setiap isi koleksi berubah.
     final koleksi = context.watch<KoleksiProvider>();
     final items = koleksi.items;
 
@@ -57,7 +55,7 @@ class KoleksiPage extends StatelessWidget {
               itemBuilder: (context, index) {
                 final bacaan = items[index];
                 final manga = bacaan.manga;
-                // Gesture swipe-to-delete: geser item ke kiri untuk menghapus.
+                // geser untuk hapus
                 return Dismissible(
                   key: ValueKey(manga.id),
                   direction: DismissDirection.endToStart,

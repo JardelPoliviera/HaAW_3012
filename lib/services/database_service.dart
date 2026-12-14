@@ -3,8 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/bacaan.dart';
 
-/// Kontrak penyimpanan koleksi. Provider hanya bergantung pada kontrak ini,
-/// sehingga saat pengujian bisa diganti versi palsu (tanpa database asli).
+// interface penyimpanan koleksi
 abstract class BacaanRepository {
   Future<List<Bacaan>> ambilSemua(String userId);
   Future<Bacaan> tambah(Bacaan bacaan);
@@ -12,8 +11,7 @@ abstract class BacaanRepository {
   Future<void> hapus(String userId, String mangaId);
 }
 
-/// Implementasi BacaanRepository dengan SQLite (package sqflite).
-/// Data tetap ada walaupun aplikasi ditutup.
+// database sqlite
 class DatabaseService implements BacaanRepository {
   static const String namaFile = 'haaw.db';
   static const int versi = 1;
@@ -21,7 +19,6 @@ class DatabaseService implements BacaanRepository {
 
   Database? _db;
 
-  /// Database dibuka sekali lalu dipakai ulang (lazy).
   Future<Database> get _database async {
     _db ??= await openDatabase(
       join(await getDatabasesPath(), namaFile),
@@ -55,7 +52,6 @@ class DatabaseService implements BacaanRepository {
   @override
   Future<List<Bacaan>> ambilSemua(String userId) async {
     final db = await _database;
-    // Pakai ? (parameter), bukan menyambung string, supaya aman.
     final rows = await db.query(
       tabel,
       where: 'user_id = ?',
@@ -71,7 +67,6 @@ class DatabaseService implements BacaanRepository {
     final id = await db.insert(
       tabel,
       bacaan.toMap(),
-      // Kalau manga yang sama sudah ada untuk user ini, abaikan.
       conflictAlgorithm: ConflictAlgorithm.ignore,
     );
     return bacaan.copyWith(id: id);

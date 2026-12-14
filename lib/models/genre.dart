@@ -1,5 +1,4 @@
-/// Satu genre untuk filter. [slug] adalah nama kategori di Kitsu API
-/// (dikirim sebagai filter[categories]), [label] yang tampil di layar.
+// model genre
 class Genre {
   const Genre(this.slug, this.label);
 
@@ -7,9 +6,7 @@ class Genre {
   final String label;
 }
 
-/// Daftar genre yang ditampilkan sebagai chip filter.
-/// Dipilih dari kategori Kitsu yang paling banyak judulnya;
-/// kategori khusus dewasa sengaja tidak dimasukkan.
+// daftar genre untuk filter
 const List<Genre> daftarGenre = [
   Genre('action', 'Aksi'),
   Genre('adventure', 'Petualangan'),

@@ -4,7 +4,7 @@ import '../services/auth_service.dart';
 import '../widgets/app_logo.dart';
 import 'register_page.dart';
 
-/// Halaman login dengan Firebase Authentication (email/password).
+// halaman login
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -32,9 +32,7 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _sedangProses = true);
     try {
-      // Tidak perlu Navigator di sini: setelah login berhasil,
-      // authStateChanges mengirim user baru dan AuthGate otomatis
-      // mengganti halaman login dengan halaman daftar manga.
+      // pindah halaman diatur AuthGate
       await _authService.login(
         _emailController.text.trim(),
         _passwordController.text,
@@ -108,7 +106,6 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    // Tombol dimatikan selama proses supaya tidak ditekan dua kali.
                     onPressed: _sedangProses ? null : _masuk,
                     child: _sedangProses
                         ? const SizedBox(
@@ -133,8 +130,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-/// Validasi dipisah jadi fungsi supaya bisa dipakai ulang
-/// di halaman registrasi.
+// validasi form
 String? validasiEmail(String? value) {
   final email = value?.trim() ?? '';
   if (email.isEmpty) return 'Email wajib diisi';

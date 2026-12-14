@@ -5,8 +5,7 @@ import 'package:haaw_3012/pages/auth_gate.dart';
 import 'package:haaw_3012/pages/login_page.dart';
 import 'package:haaw_3012/services/auth_service.dart';
 
-/// AuthService palsu: authStateChanges mengirim "belum login" (null)
-/// tanpa menghubungi Firebase.
+// auth palsu (belum login)
 class FakeAuthServiceBelumLogin extends AuthService {
   @override
   Stream<User?> authStateChanges() => Stream.value(null);

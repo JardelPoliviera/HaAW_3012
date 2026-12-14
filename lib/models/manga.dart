@@ -1,8 +1,4 @@
-/// Satu judul manga/manhwa dari Kitsu API.
-///
-/// Kitsu memakai format JSON:API, jadi datanya ada di dalam
-/// `attributes`, sedangkan `id` ada di luar:
-/// { "id": "38", "type": "manga", "attributes": { "canonicalTitle": ... } }
+// model manga dari kitsu api
 class Manga {
   const Manga({
     required this.id,
@@ -21,16 +17,12 @@ class Manga {
   final String title;
   final String synopsis;
 
-  /// Jenis bacaan: manga, manhwa, manhua, novel, oneshot, dll.
   final String subtype;
 
-  /// Status terbit: current, finished, tba, unreleased, upcoming.
   final String status;
 
-  /// Rating 0–100. Bisa null kalau belum ada rating.
   final double? averageRating;
 
-  /// Jumlah chapter. Null kalau masih terbit (belum diketahui).
   final int? chapterCount;
 
   final String? startDate;
@@ -39,7 +31,7 @@ class Manga {
 
   factory Manga.fromJson(Map<String, dynamic> json) {
     final attributes = json['attributes'] as Map<String, dynamic>;
-    // posterImage bisa null, jadi dicek dulu sebelum dibaca.
+    // poster bisa kosong
     final poster = attributes['posterImage'] as Map<String, dynamic>?;
 
     return Manga(
@@ -48,7 +40,7 @@ class Manga {
       synopsis: attributes['synopsis'] as String? ?? '',
       subtype: attributes['subtype'] as String? ?? 'manga',
       status: attributes['status'] as String? ?? '-',
-      // averageRating dikirim sebagai String, misalnya "84.48".
+      // rating dikirim dalam bentuk string
       averageRating: double.tryParse(
         attributes['averageRating']?.toString() ?? '',
       ),
@@ -59,7 +51,7 @@ class Manga {
     );
   }
 
-  /// Status terbit dalam Bahasa Indonesia untuk ditampilkan di UI.
+  // status terbit
   String get statusLabel {
     switch (status) {
       case 'current':

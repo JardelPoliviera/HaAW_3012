@@ -9,12 +9,12 @@ import 'providers/pengaturan_provider.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
-  // Wajib sebelum memakai plugin (Firebase, shared_preferences) sebelum runApp.
+  // inisialisasi plugin
   WidgetsFlutterBinding.ensureInitialized();
-  // Konfigurasi dari firebase_options.dart (dibuat oleh flutterfire configure).
+  // koneksi firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Baca pilihan tema dari shared_preferences sebelum aplikasi tampil.
+  // ambil tema tersimpan
   final pengaturan = PengaturanProvider();
   await pengaturan.muat();
 
@@ -28,15 +28,13 @@ class HaAWApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // MultiProvider diletakkan di atas MaterialApp supaya provider
-    // bisa dipakai di semua halaman (semua route).
+    // provider untuk semua halaman
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => KoleksiProvider()),
-        // .value karena objeknya sudah dibuat di main().
         ChangeNotifierProvider.value(value: pengaturan),
       ],
-      // Consumer: hanya MaterialApp yang dibangun ulang saat tema berubah.
+      // tema aplikasi
       child: Consumer<PengaturanProvider>(
         builder: (context, pengaturan, _) => MaterialApp(
           title: 'HaAW',
@@ -44,7 +42,7 @@ class HaAWApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: pengaturan.themeMode,
-          // AuthGate memilih login atau halaman utama berdasarkan authStateChanges.
+          // cek login
           home: const AuthGate(),
         ),
       ),

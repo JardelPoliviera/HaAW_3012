@@ -5,23 +5,19 @@ import '../providers/koleksi_provider.dart';
 import '../providers/pengaturan_provider.dart';
 import '../services/auth_service.dart';
 
-/// Halaman profil dan pengaturan.
+// halaman profil
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key, required this.email});
 
-  /// Email pengguna yang diteruskan dari halaman daftar manga.
   final String email;
 
   Future<void> _keluar(BuildContext context) async {
-    // Kosongkan koleksi di memori supaya tidak terlihat oleh akun berikutnya.
-    // Datanya tetap aman di SQLite dan dimuat lagi saat login.
+    // kosongkan koleksi di memori
     context.read<KoleksiProvider>().kosongkan();
-    await AuthService().logout(); // keluar dari Firebase
+    await AuthService().logout();
     if (!context.mounted) return;
 
-    // Tutup semua halaman di atas AuthGate. Karena user sudah null,
-    // AuthGate menampilkan halaman login, dan tombol back
-    // tidak bisa kembali ke halaman yang butuh login.
+    // kembali ke halaman awal
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -44,7 +40,7 @@ class ProfilePage extends StatelessWidget {
           const SizedBox(height: 24),
           Text('Tema tampilan', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          // Pilihan disimpan ke shared_preferences lewat PengaturanProvider.
+          // pilihan tema
           SegmentedButton<ThemeMode>(
             segments: const [
               ButtonSegment(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'login_page.dart';
 
-/// Halaman registrasi akun baru dengan Firebase Authentication.
+// halaman daftar akun
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -32,8 +32,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
     setState(() => _sedangProses = true);
     try {
-      // Setelah registrasi berhasil, Firebase otomatis login-kan akun baru,
-      // sehingga AuthGate (halaman paling bawah) sudah berganti ke daftar manga.
       await _authService.register(
         _emailController.text.trim(),
         _passwordController.text,
@@ -42,7 +40,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat.')));
-      // Tutup halaman registrasi supaya AuthGate di bawahnya terlihat.
+      // kembali ke halaman awal
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on AuthException catch (e) {
       if (!mounted) return;

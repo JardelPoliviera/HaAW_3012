@@ -1,8 +1,7 @@
 import 'package:haaw_3012/models/bacaan.dart';
 import 'package:haaw_3012/services/database_service.dart';
 
-/// Repository palsu yang menyimpan data di memori (List biasa),
-/// dipakai di test supaya tidak membuka database SQLite asli.
+// repository palsu untuk test
 class FakeBacaanRepository implements BacaanRepository {
   final List<Bacaan> data = [];
   var _idBerikutnya = 1;

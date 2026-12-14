@@ -6,8 +6,7 @@ import '../providers/koleksi_provider.dart';
 import '../widgets/manga_card.dart';
 import '../widgets/tracker_card.dart';
 
-/// Halaman detail satu manga. Datanya diterima lewat constructor
-/// dari halaman daftar, jadi tidak perlu memanggil API lagi.
+// halaman detail manga
 class MangaDetailPage extends StatelessWidget {
   const MangaDetailPage({super.key, required this.manga});
 
@@ -16,7 +15,6 @@ class MangaDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // watch: tombol dan tracker berubah otomatis saat koleksi berubah.
     final bacaan = context.watch<KoleksiProvider>().cari(manga.id);
     final tersimpan = bacaan != null;
 
@@ -31,9 +29,7 @@ class MangaDetailPage extends StatelessWidget {
               child: SizedBox(
                 height: 280,
                 width: 190,
-                // Tag sama dengan Hero di kartu grid/koleksi, jadi poster
-                // beranimasi dari kartu ke posisi ini. Dipakai posterUrl yang
-                // sama (sudah ada di cache) supaya animasinya mulus.
+                // animasi hero poster
                 child: Hero(
                   tag: heroTagPoster(manga.id),
                   child: MangaPoster(
@@ -72,8 +68,7 @@ class MangaDetailPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // Animasi implisit: AnimatedSwitcher memberi efek fade + scale
-          // saat tombol berganti antara "Simpan" dan "Hapus".
+          // animasi tombol simpan/hapus
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (child, animation) => FadeTransition(
@@ -83,7 +78,6 @@ class MangaDetailPage extends StatelessWidget {
             child: tersimpan
                 ? OutlinedButton.icon(
                     key: const ValueKey('hapus'),
-                    // read: hanya memanggil aksi, tidak berlangganan perubahan.
                     onPressed: () =>
                         context.read<KoleksiProvider>().toggle(manga),
                     icon: const Icon(Icons.bookmark_remove_outlined),
@@ -100,7 +94,7 @@ class MangaDetailPage extends StatelessWidget {
                     label: const Text('Simpan ke koleksi'),
                   ),
           ),
-          // Tracker hanya muncul kalau manga sudah ada di koleksi.
+          // tracker baca
           if (bacaan != null) ...[
             const SizedBox(height: 12),
             TrackerCard(bacaan: bacaan),

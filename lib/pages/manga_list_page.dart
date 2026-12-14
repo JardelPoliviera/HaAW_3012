@@ -11,7 +11,7 @@ import 'koleksi_page.dart';
 import 'manga_detail_page.dart';
 import 'profile_page.dart';
 
-/// Halaman utama: grid manga terpopuler dari Kitsu API.
+// halaman utama (daftar manga)
 class MangaListPage extends StatefulWidget {
   const MangaListPage({
     super.key,
@@ -20,12 +20,10 @@ class MangaListPage extends StatefulWidget {
     this.service,
   });
 
-  /// uid dan email pengguna, diterima dari AuthGate lewat constructor.
   final String userId;
   final String email;
 
-  /// Boleh diisi service palsu saat widget test. Kalau null,
-  /// dipakai MangaService asli.
+  // service bisa diganti saat test
   final MangaService? service;
 
   @override
@@ -35,37 +33,31 @@ class MangaListPage extends StatefulWidget {
 class _MangaListPageState extends State<MangaListPage> {
   late final MangaService _service;
 
-  // Tiga variabel ini menentukan keadaan yang tampil di layar.
+  // state halaman
   bool _sedangMemuat = true;
   String? _pesanError;
   List<Manga> _daftar = [];
 
-  /// Filter jenis yang sedang dipilih: null (semua), 'manga', atau 'manhwa'.
+  // filter jenis
   String? _jenis;
 
-  /// Slug genre yang sedang dipilih, null berarti semua genre.
+  // filter genre
   String? _genre;
 
-  /// Nomor permintaan terakhir. Kalau pengguna cepat berganti filter,
-  /// jawaban API yang datang terlambat (milik filter lama) diabaikan.
+  // penanda request terakhir
   int _nomorPermintaan = 0;
 
   @override
   void initState() {
     super.initState();
     _service = widget.service ?? MangaService();
-    // Dipanggil sekali di initState, bukan di build,
-    // supaya API tidak dipanggil ulang setiap kali build.
+    // ambil data manga
     _muatManga();
-    // Muat koleksi milik user ini dari SQLite. Pakai read (bukan watch)
-    // karena di initState kita hanya memanggil aksi.
+    // ambil data koleksi
     context.read<KoleksiProvider>().muat(widget.userId);
   }
 
-  /// Mengambil data dari API. Dipakai saat halaman dibuka,
-  /// saat tombol "Coba lagi" ditekan, dan saat pull-to-refresh.
-  /// Saat pull-to-refresh, grid tetap tampil (indikator dari RefreshIndicator),
-  /// jadi tidak perlu berganti ke layar loading penuh.
+  // ambil data dari api
   Future<void> _muatManga({bool dariRefresh = false}) async {
     final nomor = ++_nomorPermintaan;
     setState(() {
@@ -78,7 +70,7 @@ class _MangaListPageState extends State<MangaListPage> {
         jenis: _jenis,
         genre: _genre,
       );
-      // Abaikan kalau halaman sudah ditutup atau sudah ada permintaan baru.
+      // abaikan respon lama
       if (!mounted || nomor != _nomorPermintaan) return;
       setState(() => _daftar = hasil);
     } on MangaServiceException catch (e) {
@@ -91,14 +83,14 @@ class _MangaListPageState extends State<MangaListPage> {
     }
   }
 
-  /// Dipanggil saat chip jenis ditekan: simpan pilihan lalu muat ulang.
+  // pilih jenis
   void _pilihJenis(String? jenis) {
     if (jenis == _jenis) return;
     setState(() => _jenis = jenis);
     _muatManga();
   }
 
-  /// Dipanggil saat chip genre ditekan: simpan pilihan lalu muat ulang.
+  // pilih genre
   void _pilihGenre(String? genre) {
     if (genre == _genre) return;
     setState(() => _genre = genre);
@@ -106,13 +98,11 @@ class _MangaListPageState extends State<MangaListPage> {
   }
 
   void _bukaDetail(Manga manga) {
-    // Objek manga dikirim ke halaman detail lewat constructor.
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => MangaDetailPage(manga: manga)));
   }
 
-  /// Gesture long press pada kartu: simpan/hapus dari koleksi
-  /// tanpa membuka halaman detail.
+  // tekan lama untuk simpan
   Future<void> _simpanCepat(Manga manga) async {
     final koleksi = context.read<KoleksiProvider>();
     final sudahAda = koleksi.ada(manga.id);
@@ -144,7 +134,7 @@ class _MangaListPageState extends State<MangaListPage> {
 
   @override
   Widget build(BuildContext context) {
-    // watch: angka badge ikut berubah saat koleksi bertambah/berkurang.
+    // jumlah koleksi
     final jumlahKoleksi = context.watch<KoleksiProvider>().jumlah;
 
     return Scaffold(
@@ -167,8 +157,6 @@ class _MangaListPageState extends State<MangaListPage> {
           ),
         ],
       ),
-      // Baris filter selalu tampil di atas, isi di bawahnya mengikuti
-      // empat keadaan data.
       body: Column(
         children: [
           _buildFilterJenis(),
@@ -179,7 +167,7 @@ class _MangaListPageState extends State<MangaListPage> {
     );
   }
 
-  /// Chip filter jenis: Semua · Manga · Manhwa.
+  // chip jenis
   Widget _buildFilterJenis() {
     const pilihan = <String?, String>{
       null: 'Semua',
@@ -203,15 +191,13 @@ class _MangaListPageState extends State<MangaListPage> {
     );
   }
 
-  /// Chip filter genre dalam satu baris yang bisa digeser ke samping.
-  /// ListView.builder horizontal: chip dibuat hanya saat terlihat.
+  // chip genre
   Widget _buildFilterGenre() {
     return SizedBox(
       height: 48,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        // +1 untuk chip "Semua genre" di posisi pertama.
         itemCount: daftarGenre.length + 1,
         itemBuilder: (context, index) {
           final genre = index == 0 ? null : daftarGenre[index - 1];
@@ -228,19 +214,19 @@ class _MangaListPageState extends State<MangaListPage> {
     );
   }
 
-  /// Memilih tampilan sesuai empat keadaan data.
+  // tampilan sesuai keadaan data
   Widget _buildIsi() {
-    // 1. Loading
+    // loading
     if (_sedangMemuat) {
       return const LoadingView(pesan: 'Memuat daftar manga...');
     }
 
-    // 2. Error + tombol coba lagi
+    // error
     if (_pesanError != null) {
       return ErrorView(pesan: _pesanError!, onRetry: _muatManga);
     }
 
-    // 3. Kosong
+    // kosong
     if (_daftar.isEmpty) {
       return EmptyView(
         pesan: _jenis == null && _genre == null
@@ -249,7 +235,7 @@ class _MangaListPageState extends State<MangaListPage> {
       );
     }
 
-    // 4. Data. RefreshIndicator = gesture pull-to-refresh (tarik ke bawah).
+    // data
     return RefreshIndicator(
       onRefresh: () => _muatManga(dariRefresh: true),
       child: GridView.builder(
@@ -258,7 +244,7 @@ class _MangaListPageState extends State<MangaListPage> {
           crossAxisCount: 2,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 0.58, // poster manga cenderung tinggi
+          childAspectRatio: 0.58,
         ),
         itemCount: _daftar.length,
         itemBuilder: (context, index) {
