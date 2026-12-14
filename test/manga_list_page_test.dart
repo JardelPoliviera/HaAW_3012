@@ -104,4 +104,50 @@ void main() {
     expect(jenisDiminta, [null, 'manhwa']);
     expect(find.text('Tidak ada judul untuk filter ini.'), findsOneWidget);
   });
+
+  testWidgets('chip genre digabung dengan filter jenis saat memuat ulang', (
+    tester,
+  ) async {
+    final urlDipanggil = <Uri>[];
+    final client = MockClient((request) async {
+      urlDipanggil.add(request.url);
+      return http.Response(jsonEncode({'data': []}), 200);
+    });
+
+    await tester.pumpWidget(bungkus(client));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Manhwa'));
+    await tester.pumpAndSettle();
+    // Chip genre ada di ListView horizontal: geser dulu sampai terlihat.
+    final chipRomansa = find.widgetWithText(ChoiceChip, 'Romansa');
+    await tester.scrollUntilVisible(
+      chipRomansa,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(chipRomansa);
+    await tester.pumpAndSettle();
+    await tester.tap(chipRomansa);
+    await tester.pumpAndSettle();
+
+    final terakhir = urlDipanggil.last.queryParameters;
+    expect(terakhir['filter[subtype]'], 'manhwa');
+    expect(terakhir['filter[categories]'], 'romance');
+
+    // Kembali ke "Semua genre": filter genre dihapus, jenis tetap.
+    final chipSemua = find.widgetWithText(ChoiceChip, 'Semua genre');
+    await tester.scrollUntilVisible(
+      chipSemua,
+      -150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(chipSemua);
+    await tester.pumpAndSettle();
+    await tester.tap(chipSemua);
+    await tester.pumpAndSettle();
+    final akhir = urlDipanggil.last.queryParameters;
+    expect(akhir.containsKey('filter[categories]'), isFalse);
+    expect(akhir['filter[subtype]'], 'manhwa');
+  });
 }

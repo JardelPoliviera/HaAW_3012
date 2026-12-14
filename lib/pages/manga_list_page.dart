@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/genre.dart';
 import '../models/manga.dart';
 import '../providers/koleksi_provider.dart';
 import '../services/manga_service.dart';
@@ -42,6 +43,9 @@ class _MangaListPageState extends State<MangaListPage> {
   /// Filter jenis yang sedang dipilih: null (semua), 'manga', atau 'manhwa'.
   String? _jenis;
 
+  /// Slug genre yang sedang dipilih, null berarti semua genre.
+  String? _genre;
+
   /// Nomor permintaan terakhir. Kalau pengguna cepat berganti filter,
   /// jawaban API yang datang terlambat (milik filter lama) diabaikan.
   int _nomorPermintaan = 0;
@@ -70,7 +74,10 @@ class _MangaListPageState extends State<MangaListPage> {
     });
 
     try {
-      final hasil = await _service.fetchPopularManga(jenis: _jenis);
+      final hasil = await _service.fetchPopularManga(
+        jenis: _jenis,
+        genre: _genre,
+      );
       // Abaikan kalau halaman sudah ditutup atau sudah ada permintaan baru.
       if (!mounted || nomor != _nomorPermintaan) return;
       setState(() => _daftar = hasil);
@@ -88,6 +95,13 @@ class _MangaListPageState extends State<MangaListPage> {
   void _pilihJenis(String? jenis) {
     if (jenis == _jenis) return;
     setState(() => _jenis = jenis);
+    _muatManga();
+  }
+
+  /// Dipanggil saat chip genre ditekan: simpan pilihan lalu muat ulang.
+  void _pilihGenre(String? genre) {
+    if (genre == _genre) return;
+    setState(() => _genre = genre);
     _muatManga();
   }
 
@@ -158,6 +172,7 @@ class _MangaListPageState extends State<MangaListPage> {
       body: Column(
         children: [
           _buildFilterJenis(),
+          _buildFilterGenre(),
           Expanded(child: _buildIsi()),
         ],
       ),
@@ -188,6 +203,31 @@ class _MangaListPageState extends State<MangaListPage> {
     );
   }
 
+  /// Chip filter genre dalam satu baris yang bisa digeser ke samping.
+  /// ListView.builder horizontal: chip dibuat hanya saat terlihat.
+  Widget _buildFilterGenre() {
+    return SizedBox(
+      height: 48,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        // +1 untuk chip "Semua genre" di posisi pertama.
+        itemCount: daftarGenre.length + 1,
+        itemBuilder: (context, index) {
+          final genre = index == 0 ? null : daftarGenre[index - 1];
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(genre?.label ?? 'Semua genre'),
+              selected: _genre == genre?.slug,
+              onSelected: (_) => _pilihGenre(genre?.slug),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   /// Memilih tampilan sesuai empat keadaan data.
   Widget _buildIsi() {
     // 1. Loading
@@ -203,7 +243,7 @@ class _MangaListPageState extends State<MangaListPage> {
     // 3. Kosong
     if (_daftar.isEmpty) {
       return EmptyView(
-        pesan: _jenis == null
+        pesan: _jenis == null && _genre == null
             ? 'Belum ada manga untuk ditampilkan.'
             : 'Tidak ada judul untuk filter ini.',
       );

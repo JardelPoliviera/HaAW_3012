@@ -32,10 +32,13 @@ class MangaService {
   ///
   /// [jenis] = filter jenis bacaan, misalnya 'manga' atau 'manhwa'
   /// (dikirim sebagai filter[subtype]). Null berarti semua jenis.
+  /// [genre] = slug kategori Kitsu, misalnya 'action'
+  /// (dikirim sebagai filter[categories]). Null berarti semua genre.
   Future<List<Manga>> fetchPopularManga({
     int limit = 20,
     int offset = 0,
     String? jenis,
+    String? genre,
   }) async {
     final uri = Uri.parse('$baseUrl/manga').replace(
       queryParameters: {
@@ -45,6 +48,7 @@ class MangaService {
         // Tanda ? (null-aware element): entri ini hanya dimasukkan
         // kalau jenis tidak null, jadi tanpa filter = semua jenis.
         'filter[subtype]': ?jenis,
+        'filter[categories]': ?genre,
       },
     );
 
