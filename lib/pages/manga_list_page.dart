@@ -39,6 +39,13 @@ class _MangaListPageState extends State<MangaListPage> {
   String? _pesanError;
   List<Manga> _daftar = [];
 
+  /// Filter jenis yang sedang dipilih: null (semua), 'manga', atau 'manhwa'.
+  String? _jenis;
+
+  /// Nomor permintaan terakhir. Kalau pengguna cepat berganti filter,
+  /// jawaban API yang datang terlambat (milik filter lama) diabaikan.
+  int _nomorPermintaan = 0;
+
   @override
   void initState() {
     super.initState();
@@ -56,21 +63,32 @@ class _MangaListPageState extends State<MangaListPage> {
   /// Saat pull-to-refresh, grid tetap tampil (indikator dari RefreshIndicator),
   /// jadi tidak perlu berganti ke layar loading penuh.
   Future<void> _muatManga({bool dariRefresh = false}) async {
+    final nomor = ++_nomorPermintaan;
     setState(() {
       if (!dariRefresh) _sedangMemuat = true;
       _pesanError = null;
     });
 
     try {
-      final hasil = await _service.fetchPopularManga();
-      if (!mounted) return; // halaman sudah ditutup
+      final hasil = await _service.fetchPopularManga(jenis: _jenis);
+      // Abaikan kalau halaman sudah ditutup atau sudah ada permintaan baru.
+      if (!mounted || nomor != _nomorPermintaan) return;
       setState(() => _daftar = hasil);
     } on MangaServiceException catch (e) {
-      if (!mounted) return;
+      if (!mounted || nomor != _nomorPermintaan) return;
       setState(() => _pesanError = e.message);
     } finally {
-      if (mounted) setState(() => _sedangMemuat = false);
+      if (mounted && nomor == _nomorPermintaan) {
+        setState(() => _sedangMemuat = false);
+      }
     }
+  }
+
+  /// Dipanggil saat chip jenis ditekan: simpan pilihan lalu muat ulang.
+  void _pilihJenis(String? jenis) {
+    if (jenis == _jenis) return;
+    setState(() => _jenis = jenis);
+    _muatManga();
   }
 
   void _bukaDetail(Manga manga) {
@@ -135,7 +153,38 @@ class _MangaListPageState extends State<MangaListPage> {
           ),
         ],
       ),
-      body: _buildIsi(),
+      // Baris filter selalu tampil di atas, isi di bawahnya mengikuti
+      // empat keadaan data.
+      body: Column(
+        children: [
+          _buildFilterJenis(),
+          Expanded(child: _buildIsi()),
+        ],
+      ),
+    );
+  }
+
+  /// Chip filter jenis: Semua · Manga · Manhwa.
+  Widget _buildFilterJenis() {
+    const pilihan = <String?, String>{
+      null: 'Semua',
+      'manga': 'Manga',
+      'manhwa': 'Manhwa',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final entry in pilihan.entries)
+            ChoiceChip(
+              label: Text(entry.value),
+              selected: _jenis == entry.key,
+              onSelected: (_) => _pilihJenis(entry.key),
+            ),
+        ],
+      ),
     );
   }
 
@@ -153,7 +202,11 @@ class _MangaListPageState extends State<MangaListPage> {
 
     // 3. Kosong
     if (_daftar.isEmpty) {
-      return const EmptyView(pesan: 'Belum ada manga untuk ditampilkan.');
+      return EmptyView(
+        pesan: _jenis == null
+            ? 'Belum ada manga untuk ditampilkan.'
+            : 'Tidak ada judul untuk filter ini.',
+      );
     }
 
     // 4. Data. RefreshIndicator = gesture pull-to-refresh (tarik ke bawah).

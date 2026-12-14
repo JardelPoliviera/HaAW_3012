@@ -77,6 +77,27 @@ void main() {
       expect(hasil.first.title, 'Solo Leveling');
     });
 
+    test(
+      'filter jenis dikirim sebagai filter[subtype] hanya jika dipilih',
+      () async {
+        final urlDipanggil = <Uri>[];
+        final client = MockClient((request) async {
+          urlDipanggil.add(request.url);
+          return http.Response(jsonEncode({'data': []}), 200);
+        });
+        final service = MangaService(client: client);
+
+        await service.fetchPopularManga(jenis: 'manhwa');
+        await service.fetchPopularManga(); // tanpa filter
+
+        expect(urlDipanggil[0].queryParameters['filter[subtype]'], 'manhwa');
+        expect(
+          urlDipanggil[1].queryParameters.containsKey('filter[subtype]'),
+          isFalse,
+        );
+      },
+    );
+
     test('melempar MangaServiceException jika status bukan 200', () async {
       final client = MockClient((_) async => http.Response('error', 500));
 

@@ -29,15 +29,22 @@ class MangaService {
 
   /// Mengambil daftar manga terpopuler.
   /// Kitsu membatasi maksimal 20 data per halaman (page[limit]).
+  ///
+  /// [jenis] = filter jenis bacaan, misalnya 'manga' atau 'manhwa'
+  /// (dikirim sebagai filter[subtype]). Null berarti semua jenis.
   Future<List<Manga>> fetchPopularManga({
     int limit = 20,
     int offset = 0,
+    String? jenis,
   }) async {
     final uri = Uri.parse('$baseUrl/manga').replace(
       queryParameters: {
         'page[limit]': '$limit',
         'page[offset]': '$offset',
         'sort': 'popularityRank',
+        // Tanda ? (null-aware element): entri ini hanya dimasukkan
+        // kalau jenis tidak null, jadi tanpa filter = semua jenis.
+        'filter[subtype]': ?jenis,
       },
     );
 

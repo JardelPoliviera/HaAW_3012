@@ -84,4 +84,24 @@ void main() {
 
     expect(jumlahPanggilan, 2); // API dipanggil ulang
   });
+
+  testWidgets('chip Manhwa memuat ulang data dengan filter jenis', (
+    tester,
+  ) async {
+    final jenisDiminta = <String?>[];
+    final client = MockClient((request) async {
+      jenisDiminta.add(request.url.queryParameters['filter[subtype]']);
+      return http.Response(jsonEncode({'data': []}), 200);
+    });
+
+    await tester.pumpWidget(bungkus(client));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Manhwa'));
+    await tester.pumpAndSettle();
+
+    // Pertama tanpa filter, lalu dengan filter manhwa.
+    expect(jenisDiminta, [null, 'manhwa']);
+    expect(find.text('Tidak ada judul untuk filter ini.'), findsOneWidget);
+  });
 }
